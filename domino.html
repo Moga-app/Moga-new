@@ -11,9 +11,14 @@ body.four{padding:4px 4px 110px}
 .seat .sname{font-size:10px;color:#ffe29a;white-space:nowrap;overflow:hidden}
 .seat.master .sname{color:#ffeb00;font-weight:bold;letter-spacing:1px}
 .seat.empty .avatar{filter:grayscale(1);opacity:.4}
+.seat.locked .avatar{filter:grayscale(1);opacity:.7;border-color:#b91c1c}
 .seat.muted .mic{color:#f87171}
 #seatMenu{display:none;background:#000a;border:2px solid #f6c945;border-radius:14px;padding:6px;margin-bottom:6px}
 #seatMenu button{padding:8px 14px;font-size:14px}
+#below{background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px;margin-bottom:6px;font-size:13px;color:#ffe29a}
+#below .person{display:inline-block;margin:2px 6px}
+#below .avatar{width:30px;height:30px;font-size:16px;filter:none;opacity:1;overflow:hidden}
+#below .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 #wrap{display:flex;gap:6px;direction:ltr;align-items:stretch}
 body.four #wrap{gap:3px}
 #bank{width:46px;background:radial-gradient(circle at 50% 30%,#14532d,#052e16);border:3px solid #d4a017;border-radius:18px;padding:8px 4px;cursor:pointer;color:#ffe29a;font-weight:bold}
@@ -59,18 +64,22 @@ p{margin:5px}
 .avatar.on{filter:none;opacity:1;border-color:#f6c945;box-shadow:0 0 18px #f6c945;transform:scale(1.15)}
 .side .avatar{width:34px;height:34px;font-size:18px}
 #roomBtn{position:fixed;bottom:14px;left:14px;z-index:9999;margin:0;padding:6px 12px;font-size:13px;box-shadow:0 0 14px #d4a017}
-#endBtn{position:fixed;bottom:88px;left:14px;z-index:9999;margin:0;padding:6px 12px;font-size:13px;background:linear-gradient(#fca5a5,#b91c1c);color:#fff;box-shadow:0 0 14px #b91c1c;display:none}
-#lockBtn{position:fixed;bottom:124px;left:14px;z-index:9999;margin:0;padding:6px 12px;font-size:13px;box-shadow:0 0 14px #d4a017;display:none}
+#adminBtns{display:none;margin:6px}
+#adminBtns button{padding:8px 16px;font-size:14px}
+#endBtn{background:linear-gradient(#fca5a5,#b91c1c);color:#fff}
 #homeBtn{position:fixed;bottom:10px;right:14px;z-index:9999;width:44px;height:44px;border-radius:50%;margin:0;padding:0;font-size:22px;background:radial-gradient(circle,#fff0b3,#d4a017);box-shadow:0 0 14px #d4a017}
 #onlineDot{position:fixed;bottom:52px;left:14px;z-index:9999;background:#000a;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:99999;align-items:center;justify-content:center}
+.modalBox{background:radial-gradient(circle at 50% 0,#166534,#052e16);border:3px solid #f6c945;border-radius:22px;padding:22px;width:86%;max-width:340px;box-shadow:0 0 30px #d4a017}
+.modalBox h3{margin:4px;color:#ffe29a}
+.modalBox input{width:100%;padding:12px;font-size:20px;text-align:center;border-radius:14px;border:2px solid #d4a017;background:#0008;color:#fff;letter-spacing:4px}
 </style></head><body>
 <button id="roomBtn" onclick="copyRoom()">روم 1000 👥 1 📋</button>
-<button id="endBtn" onclick="endGame()">إنهاء الجيم 🛑</button>
-<button id="lockBtn" onclick="lockRoom()">قفل الروم 🔒</button>
 <button id="homeBtn" onclick="location.href='index.html'">🏠</button>
 <div id="onlineDot">⚪ بيتصل</div>
 <div id="seats"></div>
 <div id="seatMenu"></div>
+<div id="below">👥 اللي تحت: مفيش حد</div>
 <p id="topLabel"><span class="avatar" id="avTop">🤖</span> <span id="topCount"></span> <span class="score" id="topScore">0 / 101</span></p>
 <div id="topHand"></div>
 <div id="wrap">
@@ -83,12 +92,27 @@ p{margin:5px}
 <div id="timerWrap"><div id="timer">30</div></div>
 <p id="myLabel"><span class="avatar" id="avMe">👑</span> <span id="myCount"></span> <span class="score" id="myScore">0 / 101</span> <button id="soundBtn" onclick="toggleTimerSound()">🔊</button><button id="gameBtn" onclick="toggleGameSound()">🎵</button></p>
 <div id="hand"></div>
+<div id="adminBtns">
+<button id="lockBtn" onclick="lockRoom()">قفل الروم 🔒</button>
+<button id="endBtn" onclick="endGame()">إنهاء الجيم 🛑</button>
+</div>
 <div id="modeBtns">
 <button onclick="setMode('2')">2 لاعب 👥</button>
 <button onclick="setMode('team')">4 فرق 🤝</button>
 <button onclick="setMode('solo')">4 فردي 👑</button>
 </div>
 <button id="mainBtn" onclick="mainAction()" style="display:none">بداية الدور ▶️</button>
+<div class="modal" id="passModal"><div class="modalBox">
+<h3 id="passTitle">قفل الروم 🔒</h3>
+<p id="passText">اكتب الرقم السري، أو سيبه فاضي عشان تفتح الروم</p>
+<input id="passInput" type="tel" inputmode="numeric" placeholder="••••">
+<div><button onclick="passSubmit()">تأكيد ✅</button><button onclick="passCancel()">إلغاء</button></div>
+</div></div>
+<div class="modal" id="inviteModal"><div class="modalBox">
+<h3>دعوة للمايك 🎤</h3>
+<p>صاحب الروم بيدعوك تطلع على المايك</p>
+<div><button onclick="inviteAnswer(true)">قبول ✅</button><button onclick="inviteAnswer(false)">رفض ❌</button></div>
+</div></div>
 <script>
 let hands=[[],[]],bone=[],chain=[],placed=[],leftEnd=null,rightEnd=null,turn=0,passes=0,over=true,pending=null;
 let mode='2',N=2,scores=[0,0,0,0],teamScores=[0,0],lastWinner=null;
@@ -120,40 +144,74 @@ scores=[0,0,0,0];teamScores=[0,0];lastWinner=null;
 msg.textContent='الجيم انتهى 🛑';
 mainBtn.style.display='none';modeBtns.style.display='block';
 forceSync=true;draw();forceSync=false}
+let passCallback=null;
+function showPass(title,text,cb){
+passTitle.textContent=title;passText.textContent=text;passInput.value='';
+passCallback=cb;passModal.style.display='flex';
+setTimeout(()=>passInput.focus(),100)}
+function passSubmit(){
+let v=passInput.value.trim();passModal.style.display='none';
+if(passCallback)passCallback(v)}
+function passCancel(){
+passModal.style.display='none';
+if(passCallback)passCallback(null)}
 function lockRoom(){
 if(!isAdmin())return;
-let p=prompt('اكتب الرقم السري للروم، أو سيبه فاضي عشان تفتحها:');
+showPass('قفل الروم 🔒','اكتب الرقم السري، أو سيبه فاضي عشان تفتح الروم',p=>{
 if(p===null)return;
-if(window.setRoomPass)window.setRoomPass(p.trim());
-lockBtn.textContent=p.trim()?'الروم مقفولة 🔐':'قفل الروم 🔒'}
-let playersData=[{uid:'me',name:'أنت',photo:'',mic:true,me:true,host:true}];
+if(window.setRoomPass)window.setRoomPass(p);
+lockBtn.textContent=p?'الروم مقفولة 🔐':'قفل الروم 🔒'})}
+window.askPass=function(cb){
+showPass('الروم مقفولة 🔐','اكتب الرقم السري عشان تدخل',cb)};
+let inviteSeat=null;
+window.micInvite=function(seat){
+inviteSeat=seat;inviteModal.style.display='flex';beep(880,.2,'triangle',.8)};
+function inviteAnswer(yes){
+inviteModal.style.display='none';
+if(yes&&window.acceptMic)window.acceptMic(inviteSeat)}
+let seatsData=[{uid:'me',name:'أنت',photo:'',mic:true,me:true,host:true},null,null,null,null,null,null,null];
+let belowData=[],locksData={};
 let selUid=null;
 function isAdmin(){return iAmHostPage||mySeat==0}
 function renderSeats(){
-let slots=playersData.slice(0,8);
-while(slots.length<8)slots.push(null);
-seats.innerHTML=slots.map((s,i)=>{
-if(!s)return `<div class="seat empty"><span class="avatar">➕</span><div class="mic"></div><div class="sname">فاضي</div></div>`;
+seats.innerHTML=seatsData.map((s,i)=>{
+if(!s){
+let locked=locksData[i];
+return `<div class="seat empty ${locked?'locked':''}" onclick="seatClick(${i})"><span class="avatar">${locked?'🔒':'➕'}</span><div class="mic"></div><div class="sname">${locked?'مقفول':'فاضي'}</div></div>`}
 let pic=s.photo?`<img src="${s.photo}">`:(s.host?'👑':'👤');
-return `<div class="seat ${s.host?'master':''} ${!s.mic?'muted':''}" onclick="seatClick(${i})"><span class="avatar">${pic}</span><div class="mic">${s.mic?'🎤':'🔇'}</div><div class="sname">${s.host?'MSTER':s.me?'أنت':s.name}</div></div>`}).join('')}
+return `<div class="seat ${s.host?'master':''} ${!s.mic?'muted':''}" onclick="seatClick(${i})"><span class="avatar">${pic}</span><div class="mic">${s.mic?'🎤':'🔇'}</div><div class="sname">${s.host?'MSTER':s.me?'أنت':s.name}</div></div>`}).join('');
+below.innerHTML='👥 اللي تحت: '+(belowData.length?belowData.map(s=>`<span class="person"><span class="avatar">${s.photo?`<img src="${s.photo}">`:'👤'}</span> ${s.me?'أنت':s.name}</span>`).join(''):'مفيش حد')}
 function seatClick(i){
-let s=playersData[i];if(!s)return;
-if(s.me){s.mic=!s.mic;renderSeats();if(window.setMyMic)window.setMyMic(s.mic);return}
+let s=seatsData[i];
+if(s&&s.me){s.mic=!s.mic;renderSeats();if(window.setMyMic)window.setMyMic(s.mic);return}
 if(!isAdmin())return;
-selUid=s.uid;
 seatMenu.style.display='block';
+if(!s){
+let locked=locksData[i];
+let invites=belowData.filter(p=>!p.me).map(p=>`<button onclick="inviteBelow('${p.uid}',${i})">🎤 دعوة ${p.name}</button>`).join('');
+seatMenu.innerHTML=`<b>مايك ${i+1} ${locked?'مقفول 🔒':'فاضي'}</b><br>
+<button onclick="seatAct('${locked?'unlock':'lock'}',${i})">${locked?'🔓 فتح المايك':'🔒 قفل المايك'}</button>
+${locked?'':invites||'<div>مفيش حد تحت تدعوه</div>'}
+<button onclick="seatMenu.style.display='none'">إلغاء</button>`;
+return}
+selUid=s.uid;
 seatMenu.innerHTML=`<b>${s.name}</b><br>
-<button onclick="seatAct('invite')">🎤 دعوة للمايك</button>
 <button onclick="seatAct('mute')">${s.mic?'🔇 كتم':'🎤 فك الكتم'}</button>
+<button onclick="seatAct('down')">⬇️ تنزيل من المايك</button>
 <button onclick="seatAct('kick')">👢 طرد</button>
 <button onclick="seatAct('ban')">🚫 حظر</button>
 <button onclick="seatMenu.style.display='none'">إلغاء</button>`}
-function seatAct(a){
-if(!isAdmin()||!selUid)return;
-if(window.adminAct)window.adminAct(a,selUid);
+function inviteBelow(uid,seat){
+if(!isAdmin())return;
+if(window.adminAct)window.adminAct('invite',uid,seat);
+seatMenu.style.display='none';
+msg.textContent='الدعوة اتبعتت 🎤'}
+function seatAct(a,seatIndex){
+if(!isAdmin())return;
+if(window.adminAct)window.adminAct(a,selUid,seatIndex);
 seatMenu.style.display='none'}
-window.setPlayers=function(list){playersData=list;renderSeats()};
-window.micInvite=function(){msg.textContent='صاحب الروم بيدعوك تفتح المايك 🎤';beep(880,.2,'triangle',.8)};
+window.setPlayers=function(seatsArr,belowArr,locks){
+seatsData=seatsArr;belowData=belowArr;locksData=locks||{};renderSeats()};
 function beep(freq,dur,type,vol){
 try{
 audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
@@ -387,8 +445,7 @@ if(!over&&turn==0)startTimer();else stopTimer()};
 window.setOnlineInfo=function(seat,count,oppName){
 mySeat=seat;playerCount=count;online=count>=2||seat==1;
 updateRoomBtn();
-endBtn.style.display=isAdmin()?'block':'none';
-lockBtn.style.display=isAdmin()?'block':'none';
+adminBtns.style.display=isAdmin()?'block':'none';
 if(!isAdmin())seatMenu.style.display='none';
 if(online&&mySeat==1)modeBtns.style.display='none';
 if(over&&online&&hands[0].length)mainBtn.style.display=mySeat==0?'inline-block':'none';
@@ -405,29 +462,31 @@ const auth=getAuth(app),db=getDatabase(app);
 const params=new URLSearchParams(location.search);
 const room='1000';
 const isHost=params.get('host')=='1';
-let myUid=null,hostUid=null,count=1,oppName=null,players={},mutes={};
+let myUid=null,hostUid=null,count=1,oppName=null,players={},mutes={},locks={};
 function pushInfo(){
 if(!myUid)return;
 window.setOnlineInfo(hostUid==myUid||(isHost&&!hostUid)?0:1,count,oppName);
-let list=Object.keys(players).map(uid=>({uid:uid,name:players[uid].name||'لاعب',photo:players[uid].photo||'',mic:players[uid].mic!==false&&!mutes[uid],me:uid==myUid,host:uid==hostUid,time:players[uid].time||0}));
-list.sort((a,b)=>(b.host-a.host)||(a.time-b.time));
-window.setPlayers(list)}
+let seatsArr=[null,null,null,null,null,null,null,null],belowArr=[];
+Object.keys(players).forEach(uid=>{
+let p=players[uid];
+let person={uid:uid,name:p.name||'لاعب',photo:p.photo||'',mic:p.mic!==false&&!mutes[uid],me:uid==myUid,host:uid==hostUid};
+if(uid==hostUid)seatsArr[0]=person;
+else if(p.seat>=1&&p.seat<8&&!seatsArr[p.seat])seatsArr[p.seat]=person;
+else belowArr.push(person)});
+window.setPlayers(seatsArr,belowArr,locks)}
 window.sendState=function(s){if(myUid)set(ref(db,'rooms/'+room+'/state'),{...s,by:myUid,time:Date.now()})};
 window.setMyMic=function(on){if(myUid)update(ref(db,'rooms/'+room+'/players/'+myUid),{mic:on})};
 window.setRoomPass=function(p){set(ref(db,'rooms/'+room+'/pass'),p||null)};
-window.adminAct=function(a,uid){
+window.acceptMic=function(seat){if(myUid)update(ref(db,'rooms/'+room+'/players/'+myUid),{seat:seat,mic:true})};
+window.adminAct=function(a,uid,seatIndex){
 if(a=='mute')set(ref(db,'rooms/'+room+'/mutes/'+uid),!mutes[uid]);
-if(a=='invite')set(ref(db,'rooms/'+room+'/invite/'+uid),Date.now());
+if(a=='invite')set(ref(db,'rooms/'+room+'/invite/'+uid),{seat:seatIndex,time:Date.now()});
+if(a=='down')update(ref(db,'rooms/'+room+'/players/'+uid),{seat:-1});
+if(a=='lock')set(ref(db,'rooms/'+room+'/locks/'+seatIndex),true);
+if(a=='unlock')set(ref(db,'rooms/'+room+'/locks/'+seatIndex),null);
 if(a=='kick')set(ref(db,'rooms/'+room+'/kicked/'+uid),Date.now());
 if(a=='ban')set(ref(db,'rooms/'+room+'/banned/'+uid),true)};
-signInAnonymously(auth).then(async u=>{
-myUid=u.user.uid;
-if(!isHost){
-let ps=await get(ref(db,'rooms/'+room+'/pass'));
-let pass=ps.val();
-if(pass){
-let entered=prompt('الروم مقفولة 🔐 اكتب الرقم السري:');
-if(entered!==pass){alert('الرقم السري غلط ❌');location.href='index.html';return}}}
+function join(){
 const myName=localStorage.getItem('name')||localStorage.getItem('username')||localStorage.getItem('userName')||'لاعب';
 const myPhoto=localStorage.getItem('photo')||localStorage.getItem('avatar')||localStorage.getItem('image')||localStorage.getItem('profilePic')||localStorage.getItem('picture')||'';
 onlineDot.textContent='🟢 متصل بالموقع';
@@ -435,7 +494,7 @@ let pres=ref(db,'presence/'+myUid);
 set(pres,{online:true,page:'domino',room:room,name:myName,time:Date.now()});
 onDisconnect(pres).update({online:false,time:Date.now()});
 let p=ref(db,'rooms/'+room+'/players/'+myUid);
-set(p,{time:Date.now(),name:myName,photo:myPhoto,mic:true});
+set(p,{time:Date.now(),name:myName,photo:myPhoto,mic:true,seat:isHost?0:-1});
 onDisconnect(p).remove();
 if(isHost)set(ref(db,'rooms/'+room+'/host'),myUid);
 onValue(ref(db,'rooms/'+room+'/host'),s=>{hostUid=s.val();pushInfo()});
@@ -444,15 +503,28 @@ count=s.size;players=s.val()||{};oppName=null;
 Object.keys(players).forEach(uid=>{if(uid!=myUid)oppName=players[uid].name});
 pushInfo()});
 onValue(ref(db,'rooms/'+room+'/mutes'),s=>{mutes=s.val()||{};pushInfo()});
+onValue(ref(db,'rooms/'+room+'/locks'),s=>{locks=s.val()||{};pushInfo()});
 onValue(ref(db,'rooms/'+room+'/invite/'+myUid),s=>{
-if(s.val()&&Date.now()-s.val()<10000)window.micInvite()});
+let v=s.val();
+if(v&&Date.now()-v.time<15000)window.micInvite(v.seat)});
 onValue(ref(db,'rooms/'+room+'/kicked/'+myUid),s=>{
 if(s.val()&&Date.now()-s.val()<10000){alert('صاحب الروم طردك 👢');location.href='index.html'}});
 onValue(ref(db,'rooms/'+room+'/banned/'+myUid),s=>{
 if(s.val()){alert('انت محظور من الروم 🚫');location.href='index.html'}});
 onValue(ref(db,'rooms/'+room+'/state'),s=>{
 let v=s.val();
-if(v&&v.by!=myUid)window.applyRemote(v)});
+if(v&&v.by!=myUid)window.applyRemote(v)})}
+signInAnonymously(auth).then(async u=>{
+myUid=u.user.uid;
+if(!isHost){
+let ps=await get(ref(db,'rooms/'+room+'/pass'));
+let pass=ps.val();
+if(pass){
+window.askPass(entered=>{
+if(entered===pass)join();
+else{alert('الرقم السري غلط ❌');location.href='index.html'}});
+return}}
+join();
 }).catch(e=>{onlineDot.textContent='🔴 مش متصل';alert('Firebase: '+e.message)});
 </script>
 </body></html>

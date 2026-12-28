@@ -327,3 +327,21 @@ d.style.cssText="position:fixed;top:8px;left:8px;background:#000a;color:#fff;pad
 document.body.appendChild(d);
 }).catch(e=>alert("Firebase: "+e.message));
                                       </script>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getDatabase,ref,set,onValue,onDisconnect}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const db=getDatabase(getApp());
+let room=new URLSearchParams(location.search).get("room");
+if(!room){room=Math.floor(1000+Math.random()*9000)+"";history.replaceState(null,"","?room="+room)}
+let b=document.createElement("button");b.textContent="روم "+room+" 📋";
+b.style.cssText="position:fixed;top:8px;right:8px;z-index:9999;background:#d4a017;border:0;padding:6px 12px;border-radius:20px;font-weight:bold";
+b.onclick=()=>{navigator.clipboard.writeText(location.href);b.textContent="اتنسخ الرابط ✅"};
+document.body.appendChild(b);
+onAuthStateChanged(getAuth(),u=>{if(!u)return;
+let p=ref(db,"rooms/"+room+"/players/"+u.uid);
+set(p,{time:Date.now()});onDisconnect(p).remove();
+onValue(ref(db,"rooms/"+room+"/players"),s=>{
+b.textContent="روم "+room+" 👥 "+s.size+" 📋";});
+});
+</script>

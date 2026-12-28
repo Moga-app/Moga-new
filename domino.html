@@ -4,9 +4,10 @@
 body.four{padding:4px 4px 110px}
 #seats{display:flex;justify-content:center;gap:6px;background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px 4px;margin-bottom:6px}
 .seat{cursor:pointer;text-align:center;width:40px}
-.seat .avatar{width:36px;height:36px;font-size:19px;filter:none;opacity:1}
+.seat .avatar{width:36px;height:36px;font-size:19px;filter:none;opacity:1;overflow:hidden}
+.seat .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .seat .mic{font-size:14px;line-height:1}
-.seat .sname{font-size:10px;color:#ffe29a}
+.seat .sname{font-size:10px;color:#ffe29a;white-space:nowrap;overflow:hidden}
 .seat.empty .avatar{filter:grayscale(1);opacity:.4}
 .seat.muted .mic{color:#f87171}
 #seatMenu{display:none;background:#000a;border:2px solid #f6c945;border-radius:14px;padding:6px;margin-bottom:6px}
@@ -93,42 +94,45 @@ let urlParams=new URLSearchParams(location.search);
 let iAmHostPage=!urlParams.get('room')||urlParams.get('host')=='1'||localStorage.getItem('hostRoom')=='1000';
 if(iAmHostPage)localStorage.setItem('hostRoom','1000');
 history.replaceState(null,'','?room=1000'+(iAmHostPage?'&host=1':''));
-async function copyRoom(){let u=location.origin+location.pathname+'?room=1000';if(navigator.share){try{await navigator.share({title:'دومينو',text:'ادخل الروم والعب معايا',url:u});return}catch(e){}}try{await navigator.clipboard.writeText(u);roomBtn.textContent='اتنسخ الرابط ✅';setTimeout(updateRoomBtn,2000)}catch(e){prompt('انسخ رابط الروم:',u)}}
+async function copyRoom(){
+let u=location.origin+location.pathname+'?room=1000';
+if(navigator.share){try{await navigator.share({title:'دومينو',text:'ادخل الروم والعب معايا',url:u});return}catch(e){if(e.name=='AbortError')return}}
+let ok=false;
+try{await navigator.clipboard.writeText(u);ok=true}catch(e){
+let t=document.createElement('textarea');t.value=u;t.style.position='fixed';t.style.opacity='0';
+document.body.appendChild(t);t.select();
+try{ok=document.execCommand('copy')}catch(e2){}
+t.remove()}
+roomBtn.textContent=ok?'اتنسخ الرابط ✅':'دوس تاني للنسخ 📋';
+setTimeout(updateRoomBtn,2000)}
 function updateRoomBtn(){roomBtn.textContent='روم '+roomCode+' 👥 '+playerCount+' 📋'}
 updateRoomBtn();
-let seatList=[
-{e:'👑',name:'أنت',mic:true,st:'ok'},
-{e:'🦊',name:'اليمين',mic:true,st:'ok'},
-{e:'🤖',name:'اللي فوق',mic:true,st:'ok'},
-{e:'🐺',name:'الشمال',mic:true,st:'ok'},
-{e:'😎',name:'متفرج',mic:false,st:'ok'},
-{e:'🦁',name:'متفرج',mic:false,st:'ok'},
-{e:'➕',name:'فاضي',mic:false,st:'empty'},
-{e:'➕',name:'فاضي',mic:false,st:'empty'}];
-let selSeat=null;
+let playersData=[{uid:'me',name:'أنت',photo:'',mic:true,me:true,host:true}];
+let selUid=null,selName='';
 function isAdmin(){return !online||mySeat==0}
 function renderSeats(){
-seats.innerHTML=seatList.map((s,i)=>`<div class="seat ${s.st=='empty'?'empty':''} ${!s.mic?'muted':''}" onclick="seatClick(${i})"><span class="avatar">${s.st=='banned'?'🚫':s.e}</span><div class="mic">${s.st=='empty'||s.st=='banned'?'':s.mic?'🎤':'🔇'}</div><div class="sname">${s.st=='banned'?'محظور':s.name}</div></div>`).join('')}
+let slots=playersData.slice(0,8);
+while(slots.length<8)slots.push(null);
+seats.innerHTML=slots.map((s,i)=>{
+if(!s)return `<div class="seat empty"><span class="avatar">➕</span><div class="mic"></div><div class="sname">فاضي</div></div>`;
+let pic=s.photo?`<img src="${s.photo}">`:(s.host?'👑':'👤');
+return `<div class="seat ${!s.mic?'muted':''}" onclick="seatClick(${i})"><span class="avatar">${pic}</span><div class="mic">${s.mic?'🎤':'🔇'}</div><div class="sname">${s.me?'أنت':s.name}</div></div>`}).join('')}
 function seatClick(i){
-let s=seatList[i];
-if(i==0){s.mic=!s.mic;renderSeats();return}
+let s=playersData[i];if(!s)return;
+if(s.me){s.mic=!s.mic;renderSeats();if(window.setMyMic)window.setMyMic(s.mic);return}
 if(!isAdmin())return;
-if(s.st=='empty'){s.e='👤';s.name='ضيف';s.st='ok';s.mic=false;renderSeats();return}
-if(s.st=='banned')return;
-selSeat=i;
+selUid=s.uid;selName=s.name;
 seatMenu.style.display='block';
-seatMenu.innerHTML=`<b>${s.e} ${s.name}</b><br>
+seatMenu.innerHTML=`<b>${s.name}</b><br>
 <button onclick="seatAct('mute')">${s.mic?'🔇 كتم':'🎤 فك الكتم'}</button>
 <button onclick="seatAct('kick')">👢 طرد</button>
 <button onclick="seatAct('ban')">🚫 حظر</button>
 <button onclick="seatMenu.style.display='none'">إلغاء</button>`}
 function seatAct(a){
-if(!isAdmin())return;
-let s=seatList[selSeat];
-if(a=='mute')s.mic=!s.mic;
-if(a=='kick'){s.e='➕';s.name='فاضي';s.st='empty';s.mic=false}
-if(a=='ban'){s.st='banned';s.mic=false}
-seatMenu.style.display='none';renderSeats()}
+if(!isAdmin()||!selUid)return;
+if(window.adminAct)window.adminAct(a,selUid);
+seatMenu.style.display='none'}
+window.setPlayers=function(list){playersData=list;renderSeats()};
 function beep(freq,dur,type,vol){
 try{
 audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
@@ -362,7 +366,6 @@ window.setOnlineInfo=function(seat,count,oppName){
 mySeat=seat;playerCount=count;online=count>=2||seat==1;
 updateRoomBtn();
 if(!isAdmin())seatMenu.style.display='none';
-if(oppName){seatList[2].e='👤';seatList[2].name=oppName;renderSeats()}
 if(over&&online)mainBtn.style.display=mySeat==0?'inline-block':'none';
 if(online&&mySeat==1&&state=='wait'&&!hands[0].length)msg.textContent='استنى صاحب الروم يبدأ 👥'};
 renderSeats();
@@ -371,31 +374,47 @@ draw();
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,set,onValue,onDisconnect,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import{getDatabase,ref,set,update,onValue,onDisconnect,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyASrH125_ADOvri6V5foszcmo7CyCvsA64",authDomain:"moga-a4ae9.firebaseapp.com",databaseURL:"https://moga-a4ae9-default-rtdb.europe-west1.firebasedatabase.app",projectId:"moga-a4ae9",storageBucket:"moga-a4ae9.firebasestorage.app",messagingSenderId:"1083251979053",appId:"1:1083251979053:web:7d884fe76be5b2ee60d9a4"});
 const auth=getAuth(app),db=getDatabase(app);
 const params=new URLSearchParams(location.search);
 const room='1000';
 const isHost=params.get('host')=='1'||localStorage.getItem('hostRoom')=='1000';
-let myUid=null,hostUid=null,count=1,oppName=null;
-function pushInfo(){if(myUid)window.setOnlineInfo(hostUid==myUid||(isHost&&!hostUid)?0:1,count,oppName)}
+let myUid=null,hostUid=null,count=1,oppName=null,players={},mutes={};
+function pushInfo(){
+if(!myUid)return;
+window.setOnlineInfo(hostUid==myUid||(isHost&&!hostUid)?0:1,count,oppName);
+let list=Object.keys(players).map(uid=>({uid:uid,name:players[uid].name||'لاعب',photo:players[uid].photo||'',mic:players[uid].mic!==false&&!mutes[uid],me:uid==myUid,host:uid==hostUid,time:players[uid].time||0}));
+list.sort((a,b)=>(b.host-a.host)||(a.time-b.time));
+window.setPlayers(list)}
 window.sendState=function(s){if(myUid)set(ref(db,'rooms/'+room+'/state'),{...s,by:myUid,time:Date.now()})};
+window.setMyMic=function(on){if(myUid)update(ref(db,'rooms/'+room+'/players/'+myUid),{mic:on})};
+window.adminAct=function(a,uid){
+if(a=='mute')set(ref(db,'rooms/'+room+'/mutes/'+uid),!mutes[uid]);
+if(a=='kick')set(ref(db,'rooms/'+room+'/kicked/'+uid),Date.now());
+if(a=='ban')set(ref(db,'rooms/'+room+'/banned/'+uid),true)};
 signInAnonymously(auth).then(u=>{
 myUid=u.user.uid;
 const myName=localStorage.getItem('name')||localStorage.getItem('username')||localStorage.getItem('userName')||'لاعب';
+const myPhoto=localStorage.getItem('photo')||localStorage.getItem('avatar')||localStorage.getItem('image')||localStorage.getItem('profilePic')||localStorage.getItem('picture')||'';
 onlineDot.textContent='🟢 متصل بالموقع';
 let pres=ref(db,'presence/'+myUid);
 set(pres,{online:true,page:'domino',room:room,name:myName,time:Date.now()});
 onDisconnect(pres).update({online:false,time:Date.now()});
 let p=ref(db,'rooms/'+room+'/players/'+myUid);
-set(p,{time:Date.now(),name:myName});
+set(p,{time:Date.now(),name:myName,photo:myPhoto,mic:true});
 onDisconnect(p).remove();
 if(isHost)runTransaction(ref(db,'rooms/'+room+'/host'),cur=>cur||myUid);
 onValue(ref(db,'rooms/'+room+'/host'),s=>{hostUid=s.val();pushInfo()});
 onValue(ref(db,'rooms/'+room+'/players'),s=>{
-count=s.size;oppName=null;
-s.forEach(c=>{if(c.key!=myUid)oppName=c.val().name});
+count=s.size;players=s.val()||{};oppName=null;
+Object.keys(players).forEach(uid=>{if(uid!=myUid)oppName=players[uid].name});
 pushInfo()});
+onValue(ref(db,'rooms/'+room+'/mutes'),s=>{mutes=s.val()||{};pushInfo()});
+onValue(ref(db,'rooms/'+room+'/kicked/'+myUid),s=>{
+if(s.val()&&Date.now()-s.val()<10000){alert('صاحب الروم طردك 👢');location.href='index.html'}});
+onValue(ref(db,'rooms/'+room+'/banned/'+myUid),s=>{
+if(s.val()){alert('انت محظور من الروم 🚫');location.href='index.html'}});
 onValue(ref(db,'rooms/'+room+'/state'),s=>{
 let v=s.val();
 if(v&&v.by!=myUid)window.applyRemote(v)});

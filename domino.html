@@ -15,10 +15,14 @@ body.four{padding:4px 4px 110px}
 .seat.muted .mic{color:#f87171}
 #seatMenu{display:none;background:#000a;border:2px solid #f6c945;border-radius:14px;padding:6px;margin-bottom:6px}
 #seatMenu button{padding:8px 14px;font-size:14px}
-#below{background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px;margin-bottom:6px;font-size:13px;color:#ffe29a}
-#below .person{display:inline-block;margin:2px 6px}
-#below .avatar{width:30px;height:30px;font-size:16px;filter:none;opacity:1;overflow:hidden}
+#topRow{display:flex;gap:6px;margin-bottom:6px;align-items:stretch}
+#below{flex:0 0 33%;background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px;font-size:12px;color:#ffe29a;overflow-x:auto;white-space:nowrap;display:flex;align-items:center}
+#below .person{display:inline-block;margin:2px 4px}
+#below .avatar{width:26px;height:26px;font-size:14px;filter:none;opacity:1;overflow:hidden}
 #below .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#adminBtns{display:none;flex:1;gap:6px}
+#adminBtns button{flex:1;margin:0;padding:6px 4px;font-size:13px;border-radius:16px}
+#endBtn{background:linear-gradient(#fca5a5,#b91c1c);color:#fff}
 #wrap{display:flex;gap:6px;direction:ltr;align-items:stretch}
 body.four #wrap{gap:3px}
 #bank{width:46px;background:radial-gradient(circle at 50% 30%,#14532d,#052e16);border:3px solid #d4a017;border-radius:18px;padding:8px 4px;cursor:pointer;color:#ffe29a;font-weight:bold}
@@ -64,9 +68,6 @@ p{margin:5px}
 .avatar.on{filter:none;opacity:1;border-color:#f6c945;box-shadow:0 0 18px #f6c945;transform:scale(1.15)}
 .side .avatar{width:34px;height:34px;font-size:18px}
 #roomBtn{position:fixed;bottom:14px;left:14px;z-index:9999;margin:0;padding:6px 12px;font-size:13px;box-shadow:0 0 14px #d4a017}
-#adminBtns{display:none;margin:6px}
-#adminBtns button{padding:8px 16px;font-size:14px}
-#endBtn{background:linear-gradient(#fca5a5,#b91c1c);color:#fff}
 #homeBtn{position:fixed;bottom:10px;right:14px;z-index:9999;width:44px;height:44px;border-radius:50%;margin:0;padding:0;font-size:22px;background:radial-gradient(circle,#fff0b3,#d4a017);box-shadow:0 0 14px #d4a017}
 #onlineDot{position:fixed;bottom:52px;left:14px;z-index:9999;background:#000a;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px}
 .modal{display:none;position:fixed;inset:0;background:#000c;z-index:99999;align-items:center;justify-content:center}
@@ -79,7 +80,13 @@ p{margin:5px}
 <div id="onlineDot">⚪ بيتصل</div>
 <div id="seats"></div>
 <div id="seatMenu"></div>
+<div id="topRow">
 <div id="below">👥 اللي تحت: مفيش حد</div>
+<div id="adminBtns">
+<button id="lockBtn" onclick="lockRoom()">قفل الروم 🔒</button>
+<button id="endBtn" onclick="endGame()">إنهاء الجيم 🛑</button>
+</div>
+</div>
 <p id="topLabel"><span class="avatar" id="avTop">🤖</span> <span id="topCount"></span> <span class="score" id="topScore">0 / 101</span></p>
 <div id="topHand"></div>
 <div id="wrap">
@@ -92,10 +99,6 @@ p{margin:5px}
 <div id="timerWrap"><div id="timer">30</div></div>
 <p id="myLabel"><span class="avatar" id="avMe">👑</span> <span id="myCount"></span> <span class="score" id="myScore">0 / 101</span> <button id="soundBtn" onclick="toggleTimerSound()">🔊</button><button id="gameBtn" onclick="toggleGameSound()">🎵</button></p>
 <div id="hand"></div>
-<div id="adminBtns">
-<button id="lockBtn" onclick="lockRoom()">قفل الروم 🔒</button>
-<button id="endBtn" onclick="endGame()">إنهاء الجيم 🛑</button>
-</div>
 <div id="modeBtns">
 <button onclick="setMode('2')">2 لاعب 👥</button>
 <button onclick="setMode('team')">4 فرق 🤝</button>
@@ -445,7 +448,8 @@ if(!over&&turn==0)startTimer();else stopTimer()};
 window.setOnlineInfo=function(seat,count,oppName){
 mySeat=seat;playerCount=count;online=count>=2||seat==1;
 updateRoomBtn();
-adminBtns.style.display=isAdmin()?'block':'none';
+adminBtns.style.display=isAdmin()?'flex':'none';
+below.style.flex=isAdmin()?'0 0 33%':'1';
 if(!isAdmin())seatMenu.style.display='none';
 if(online&&mySeat==1)modeBtns.style.display='none';
 if(over&&online&&hands[0].length)mainBtn.style.display=mySeat==0?'inline-block':'none';

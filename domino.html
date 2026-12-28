@@ -345,3 +345,9 @@ onValue(ref(db,"rooms/"+room+"/players"),s=>{
 b.textContent="روم "+room+" 👥 "+s.size+" 📋";});
 });
 </script>
+<script>
+let t=document.createElement('div');
+t.style.cssText='position:fixed;bottom:8px;left:8px;z-index:9999;background:#000;color:#0f0;padding:6px;border-radius:8px';
+document.body.appendChild(t);
+setInterval(()=>{try{t.textContent='ورقي '+hands[0].length+' | الدور '+turn}catch(e){t.textContent='مش شايف اللعبة'}},500);
+</script>

@@ -542,3 +542,21 @@ b.style.cssText='position:fixed;bottom:95px;left:14px;width:58px;height:58px;bor
 b.onclick=()=>location.href='domino.html';
 document.body.appendChild(b);
 </script>
+<script>
+let done=false;
+setInterval(()=>{
+if(done)return;
+let leaf=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.trim()=='Crazy 777');
+if(!leaf)return;
+let card=leaf;
+while(card.parentElement&&card.parentElement.children.length<4)card=card.parentElement;
+let grid=card.parentElement;
+if(!grid||grid.children.length<4)return;
+let c=document.createElement('div');
+c.innerHTML='<div style="font-size:44px">🎲</div><div>Domino</div>';
+c.style.cssText='background:#211305;border:2px solid #b8860b;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 4px;color:#fff;cursor:pointer;text-align:center';
+c.onclick=()=>location.href='domino.html';
+grid.insertBefore(c,grid.firstChild);
+done=true;
+},500);
+</script>

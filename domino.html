@@ -314,3 +314,16 @@ r.style.cssText='position:fixed;bottom:14px;left:14px;width:52px;height:52px;bor
 r.onclick=()=>location.href='index.html';
 document.body.appendChild(r);
 </script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getDatabase,ref,set}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyASrH125_ADOvri6V5foszcmo7CyCvsA64",authDomain:"moga-a4ae9.firebaseapp.com",databaseURL:"https://moga-a4ae9-default-rtdb.europe-west1.firebasedatabase.app",projectId:"moga-a4ae9",storageBucket:"moga-a4ae9.firebasestorage.app",messagingSenderId:"1083251979053",appId:"1:1083251979053:web:7d884fe76be5b2ee60d9a4"});
+const auth=getAuth(app),db=getDatabase(app);
+signInAnonymously(auth).then(async u=>{
+await set(ref(db,"test/"+u.user.uid),{ok:true,time:Date.now()});
+let d=document.createElement("div");d.textContent="🟢 متصل";
+d.style.cssText="position:fixed;top:8px;left:8px;background:#000a;color:#fff;padding:5px 10px;border-radius:20px;z-index:9999;font-size:13px";
+document.body.appendChild(d);
+}).catch(e=>alert("Firebase: "+e.message));
+                                      </script>

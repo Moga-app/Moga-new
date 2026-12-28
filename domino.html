@@ -424,3 +424,12 @@ onAuthStateChanged(getAuth(),u=>{
  },300);
 });
 </script>
+<script>
+setInterval(()=>{
+ document.querySelectorAll('button').forEach(e=>{
+  if(e.textContent.includes('روم ')&&e.textContent.includes('👥')){
+   e.style.top='152px';e.style.right='auto';e.style.left='8px';
+  }
+ });
+},400);
+</script>

@@ -433,3 +433,15 @@ setInterval(()=>{
  });
 },400);
 </script>
+<script>
+setInterval(()=>{
+ document.querySelectorAll('button').forEach(e=>{
+  if(e.textContent.includes('روم ')&&e.textContent.includes('👥')){
+   e.style.setProperty('top','152px','important');
+   e.style.setProperty('left','8px','important');
+   e.style.setProperty('right','auto','important');
+   e.style.setProperty('width','auto','important');
+  }
+ });
+},100);
+</script>

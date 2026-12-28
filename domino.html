@@ -445,3 +445,13 @@ setInterval(()=>{
  });
 },100);
 </script>
+<style>
+.roomFixed{top:152px!important;left:8px!important;right:auto!important;width:auto!important}
+</style>
+<script>
+setInterval(()=>{
+ document.querySelectorAll('button').forEach(e=>{
+  if(e.textContent.includes('روم ')&&e.textContent.includes('👥'))e.classList.add('roomFixed');
+ });
+},100);
+</script>

@@ -55,7 +55,13 @@ p{margin:5px}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef3c7,#d4a017);border:3px solid #8a6d2f;font-size:22px;vertical-align:middle;filter:grayscale(1);opacity:.45;transition:all .3s}
 .avatar.on{filter:none;opacity:1;border-color:#f6c945;box-shadow:0 0 18px #f6c945;transform:scale(1.15)}
 .side .avatar{width:34px;height:34px;font-size:18px}
+#roomBtn{position:fixed;bottom:14px;left:14px;z-index:9999;margin:0;padding:10px 16px;font-size:15px;box-shadow:0 0 18px #d4a017}
+#homeBtn{position:fixed;bottom:14px;right:14px;z-index:9999;width:52px;height:52px;border-radius:50%;margin:0;padding:0;font-size:26px;background:radial-gradient(circle,#fff0b3,#d4a017);box-shadow:0 0 18px #d4a017}
+#onlineDot{position:fixed;top:8px;left:8px;z-index:9999;background:#000a;color:#fff;padding:5px 10px;border-radius:20px;font-size:13px}
 </style></head><body>
+<button id="roomBtn" onclick="copyRoom()">روم .... 👥 1 📋</button>
+<button id="homeBtn" onclick="location.href='index.html'">🏠</button>
+<div id="onlineDot">⚪ بيتصل</div>
 <div id="seats"></div>
 <div id="seatMenu"></div>
 <p id="topLabel"><span class="avatar" id="avTop">🤖</span> <span id="topCount"></span> <span class="score" id="topScore">0 / 101</span></p>
@@ -81,6 +87,12 @@ let hands=[[],[]],bone=[],chain=[],placed=[],leftEnd=null,rightEnd=null,turn=0,p
 let mode='2',N=2,scores=[0,0,0,0],teamScores=[0,0],lastWinner=null;
 let reveal=false,state='wait',timeLeft=30,timerInt=null;
 let timerSound=true,gameSound=true,audioCtx=null;
+let mySeat=0,online=false,applying=false,lastHash='',playerCount=1;
+let roomCode=new URLSearchParams(location.search).get('room');
+if(!roomCode){roomCode=Math.floor(1000+Math.random()*9000)+'';history.replaceState(null,'','?room='+roomCode)}
+function copyRoom(){prompt('انسخ رابط الروم وابعه:',location.href)}
+function updateRoomBtn(){roomBtn.textContent='روم '+roomCode+' 👥 '+playerCount+' 📋'}
+updateRoomBtn();
 let seatList=[
 {e:'👑',name:'أنت',mic:true,st:'ok'},
 {e:'🦊',name:'اليمين',mic:true,st:'ok'},
@@ -142,17 +154,20 @@ let cx=end.x+end.dir*need/2,cy=rowY(end.seg);
 if(isDouble)return{v:[conn,out],left:cx-13,top:cy-26,w:26,h:52,cls:'vTile',newEnd:{x:edgeX,seg:end.seg,dir:end.dir}};
 return{v:end.dir==1?[conn,out]:[out,conn],left:cx-26,top:cy-13,w:52,h:26,cls:'hTile',newEnd:{x:edgeX,seg:end.seg,dir:end.dir}}}
 function setMode(m){
+if(online&&mySeat==1){msg.textContent='استنى صاحب الروم يبدأ 👥';return}
 mode=m;N=m=='2'?2:4;scores=[0,0,0,0];teamScores=[0,0];lastWinner=null;
 document.body.className=N==4?'four':'';
 modeBtns.style.display='none';startRound()}
-function mainAction(){if(state=='gameover'){scores=[0,0,0,0];teamScores=[0,0];lastWinner=null}startRound()}
+function mainAction(){
+if(online&&mySeat==1){msg.textContent='استنى صاحب الروم يبدأ 👥';return}
+if(state=='gameover'){scores=[0,0,0,0];teamScores=[0,0];lastWinner=null}startRound()}
 function startRound(){
 let all=[];for(let i=0;i<=6;i++)for(let j=i;j<=6;j++)all.push([i,j]);
 shuffle(all);hands=[];for(let p=0;p<N;p++)hands.push(all.slice(p*7,p*7+7));
 bone=all.slice(N*7);chain=[];placed=[];passes=0;over=false;pending=null;reveal=false;state='playing';msg.textContent='';
 mainBtn.style.display='none';modeBtns.style.display='none';
 if(lastWinner!==null){turn=lastWinner;draw();
-if(turn!=0)setTimeout(()=>compPlay(turn),1100);else startTimer();return}
+if(turn!=0){if(online)msg.textContent='دور اللي قدامك 👥';else setTimeout(()=>compPlay(turn),1100)}else startTimer();return}
 let best=null,who=0;
 hands.forEach((h,p)=>h.forEach(t=>{if(t[0]==t[1]&&(!best||t[0]>best[0])){best=t;who=p}}));
 if(best){chain=[best];hands[who].splice(hands[who].indexOf(best),1);
@@ -160,11 +175,11 @@ placed.push({v:best,left:169,top:rowY(2)-26,w:26,h:52,cls:'vTile'});
 leftEnd={x:169,seg:2,dir:-1};rightEnd={x:195,seg:2,dir:1};turn=(who+1)%N}
 else turn=0;
 draw();
-if(turn!=0)setTimeout(()=>compPlay(turn),1100);else startTimer()}
+if(turn!=0){if(online)msg.textContent='دور اللي قدامك 👥';else setTimeout(()=>compPlay(turn),1100)}else startTimer()}
 function ends(){return chain.length?[chain[0][0],chain[chain.length-1][1]]:[null,null]}
 function canPlay(t){if(!chain.length)return true;let e=ends();return t.includes(e[0])||t.includes(e[1])}
 function tileDiv(p,ghostSide){
-let click=ghostSide?` onclick="putMe('${ghostSide}')"`:'';
+let click=ghostSide?` onclick="putMe('${ghostSide}')" `:'';
 return `<div class="tile ${p.cls}${ghostSide?' ghost':''}"${click} style="left:${p.left}px;top:${p.top}px;width:${p.w}px;height:${p.h}px">${half(p.v[0])}${half(p.v[1])}<span class="pin"></span></div>`}
 function faceTiles(h){return h.map(t=>`<div class="tile">${half(t[0])}${half(t[1])}<span class="pin"></span></div>`).join('')}
 function backTiles(h){return h.map(()=>'<span class="back"></span>').join('')}
@@ -202,7 +217,8 @@ avRight.className='avatar'+(turn==1&&!over?' on':'');
 avLeft.className='avatar'+(turn==3&&!over?' on':'')}
 myCount.textContent='('+hands[0].length+')';
 myScore.textContent=scoreOf(0)+' / 101';
-hand.innerHTML=hands[0].map((t,i)=>`<div class="tile ${pending===i?'sel':turn==0&&!over&&canPlay(t)?'ok':'no'}" onclick="playMe(${i})">${half(t[0])}${half(t[1])}<span class="pin"></span></div>`).join('')}
+hand.innerHTML=hands[0].map((t,i)=>`<div class="tile ${pending===i?'sel':turn==0&&!over&&canPlay(t)?'ok':'no'}" onclick="playMe(${i})">${half(t[0])}${half(t[1])}<span class="pin"></span></div>`).join('');
+syncState()}
 function place(p,i,side){
 sndPlace();
 let t=hands[p].splice(i,1)[0];
@@ -250,7 +266,7 @@ if(timeLeft<=5&&timeLeft>0)sndTick();
 if(timeLeft<=0){stopTimer();autoPlayMe()}},1000)}
 function stopTimer(){clearInterval(timerInt);timer.style.visibility='hidden'}
 function compPlay(p){
-if(over||turn!=p)return;
+if(online||over||turn!=p)return;
 let i=hands[p].findIndex(canPlay);
 while(i<0&&bone.length){sndDraw();hands[p].push(bone.pop());i=hands[p].findIndex(canPlay)}
 if(i<0){passes++;draw();nextTurn();return}
@@ -263,7 +279,8 @@ afterMove(p)}
 function nextTurn(){
 if(checkEnd())return;
 turn=(turn+1)%N;draw();
-if(turn!=0)setTimeout(()=>compPlay(turn),1100);else startTimer()}
+if(turn!=0){stopTimer();if(online)msg.textContent='دور اللي قدامك 👥';else setTimeout(()=>compPlay(turn),1100)}
+else startTimer()}
 function afterMove(p){
 passes=0;stopTimer();draw();
 turn=p;nextTurn()}
@@ -277,11 +294,12 @@ if(mode=='team'){if(teamScores[0]>=101)gameWinner=0;else if(teamScores[1]>=101)g
 else{for(let p=0;p<N;p++)if(scores[p]>=101)gameWinner=p}
 if(gameWinner!==null){
 state='gameover';
-msg.textContent=mode=='team'?(gameWinner==0?'🏆 فريقك كسب الجيم يا شريكي! ':'🤖 الفريق التاني كسب الجيم ')+teamScores[0]+' - '+teamScores[1]
+msg.textContent=online?'🏆 الجيم خلص '+scores[0]+' - '+scores[1]
+:mode=='team'?(gameWinner==0?'🏆 فريقك كسب الجيم يا شريكي! ':'🤖 الفريق التاني كسب الجيم ')+teamScores[0]+' - '+teamScores[1]
 :(gameWinner==0?'🏆 كسبت الجيم يا شريكي! ':'🤖 '+NAMES[gameWinner]+' كسب الجيم ');
-mainBtn.textContent='جيم جديد 🔄';modeBtns.style.display='block'}
-else{state='wait';msg.textContent=text;mainBtn.textContent='بداية الدور اللي بعده ▶️'}
-mainBtn.style.display='inline-block';draw()}
+mainBtn.textContent='جيم جديد 🔄';modeBtns.style.display=online&&mySeat==1?'none':'block'}
+else{state='wait';msg.textContent=online?'🎉 الدور خلص، النقط اتحسبت '+scores[0]+' - '+scores[1]:text;mainBtn.textContent='بداية الدور اللي بعده ▶️'}
+mainBtn.style.display=online&&mySeat==1?'none':'inline-block';draw()}
 function checkEnd(){
 for(let p=0;p<N;p++)if(hands[p].length==0){
 let pts=0;
@@ -304,163 +322,78 @@ pts-=pips(hands[w]);
 endRound(w,pts,'🎉 قفلت، '+(w==0?'أنت كسبت':NAMES[w]+' كسب')+' وخد '+pts+' نقطة');
 return true}
 return false}
+function canonState(){
+let ch=[[],[]],cs=[0,0];
+for(let i=0;i<2;i++){ch[(mySeat+i)%2]=hands[i];cs[(mySeat+i)%2]=scores[i]}
+return{hands:ch,bone:bone,chain:chain,placed:placed,leftEnd:leftEnd,rightEnd:rightEnd,
+turn:(mySeat+turn)%2,passes:passes,over:over,scores:cs,state:state,reveal:reveal,
+lastWinner:lastWinner===null?null:(mySeat+lastWinner)%2,msg:msg.textContent}}
+function syncState(){
+if(applying||N!=2||!window.sendState)return;
+if(!hands[0].length&&!hands[1].length&&!chain.length)return;
+let s=canonState(),h=JSON.stringify(s);
+if(h==lastHash)return;
+lastHash=h;window.sendState(s)}
+window.applyRemote=function(s){
+if(!s||!s.hands)return;
+applying=true;
+let h=[[],[]],sc=[0,0,0,0];
+for(let i=0;i<2;i++){h[i]=s.hands[(mySeat+i)%2]||[];sc[i]=(s.scores||[])[(mySeat+i)%2]||0}
+hands=h;scores=sc;bone=s.bone||[];chain=s.chain||[];placed=s.placed||[];
+leftEnd=s.leftEnd||null;rightEnd=s.rightEnd||null;
+turn=((s.turn||0)-mySeat+2)%2;passes=s.passes||0;over=!!s.over;
+state=s.state||'playing';reveal=!!s.reveal;pending=null;mode='2';N=2;
+document.body.className='';
+lastWinner=s.lastWinner===null||s.lastWinner===undefined?null:(s.lastWinner-mySeat+2)%2;
+modeBtns.style.display='none';
+mainBtn.style.display=over&&mySeat==0?'inline-block':'none';
+mainBtn.textContent=state=='gameover'?'جيم جديد 🔄':'بداية الدور اللي بعده ▶️';
+msg.textContent=over?(s.msg||''):turn==0?'دورك 👑':'دور اللي قدامك 👥';
+lastHash=JSON.stringify(canonState());
+draw();applying=false;
+if(!over&&turn==0)startTimer();else stopTimer()};
+window.setOnlineInfo=function(seat,count,oppName){
+mySeat=seat;playerCount=count;online=count>=2||seat==1;
+updateRoomBtn();
+if(oppName){seatList[2].e='👤';seatList[2].name=oppName;renderSeats()}
+if(online&&mySeat==1&&state=='wait'&&!hands[0].length)msg.textContent='استنى صاحب الروم يبدأ 👥'};
 renderSeats();
 draw();
-</script></body></html>
-<script>
-let r=document.createElement('div');
-r.textContent='🏠';
-r.style.cssText='position:fixed;bottom:14px;left:14px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fff0b3,#d4a017);display:flex;align-items:center;justify-content:center;font-size:26px;z-index:9999;box-shadow:0 0 18px #d4a017;cursor:pointer';
-r.onclick=()=>location.href='index.html';
-document.body.appendChild(r);
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,set}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import{getDatabase,ref,set,update,onValue,onDisconnect,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyASrH125_ADOvri6V5foszcmo7CyCvsA64",authDomain:"moga-a4ae9.firebaseapp.com",databaseURL:"https://moga-a4ae9-default-rtdb.europe-west1.firebasedatabase.app",projectId:"moga-a4ae9",storageBucket:"moga-a4ae9.firebasestorage.app",messagingSenderId:"1083251979053",appId:"1:1083251979053:web:7d884fe76be5b2ee60d9a4"});
 const auth=getAuth(app),db=getDatabase(app);
+const room=new URLSearchParams(location.search).get('room');
+let myUid=null,mySeat=0;
+window.sendState=function(s){if(myUid)set(ref(db,'rooms/'+room+'/state'),{...s,by:myUid,time:Date.now()})};
 signInAnonymously(auth).then(async u=>{
-await set(ref(db,"test/"+u.user.uid),{ok:true,time:Date.now()});
-let d=document.createElement("div");d.textContent="🟢 متصل";
-d.style.cssText="position:fixed;top:8px;left:8px;background:#000a;color:#fff;padding:5px 10px;border-radius:20px;z-index:9999;font-size:13px";
-document.body.appendChild(d);
-}).catch(e=>alert("Firebase: "+e.message));
-                                      </script>
-<script type="module">
-import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,set,onValue,onDisconnect}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const db=getDatabase(getApp());
-let room=new URLSearchParams(location.search).get("room");
-if(!room){room=Math.floor(1000+Math.random()*9000)+"";history.replaceState(null,"","?room="+room)}
-let b=document.createElement("button");b.textContent="روم "+room+" 📋";
-b.style.cssText="position:fixed;top:8px;right:8px;z-index:9999;background:#d4a017;border:0;padding:6px 12px;border-radius:20px;font-weight:bold";
-b.onclick=()=>{navigator.clipboard.writeText(location.href);b.textContent="اتنسخ الرابط ✅"};
-document.body.appendChild(b);
-onAuthStateChanged(getAuth(),u=>{if(!u)return;
-let p=ref(db,"rooms/"+room+"/players/"+u.uid);
-set(p,{time:Date.now()});onDisconnect(p).remove();
-onValue(ref(db,"rooms/"+room+"/players"),s=>{
-b.textContent="روم "+room+" 👥 "+s.size+" 📋";});
-});
+myUid=u.user.uid;
+const myName=localStorage.getItem('name')||localStorage.getItem('username')||localStorage.getItem('userName')||'لاعب';
+onlineDot.textContent='🟢 متصل بالموقع';
+let pres=ref(db,'presence/'+myUid);
+set(pres,{online:true,page:'domino',room:room,name:myName,time:Date.now()});
+onDisconnect(pres).update({online:false,time:Date.now()});
+let p=ref(db,'rooms/'+room+'/players/'+myUid);
+set(p,{time:Date.now(),name:myName});
+onDisconnect(p).remove();
+let res=await runTransaction(ref(db,'rooms/'+room+'/seats'),cur=>{
+cur=cur||{};
+if(cur[0]==myUid||cur[1]==myUid)return cur;
+if(!cur[0])cur[0]=myUid;
+else if(!cur[1])cur[1]=myUid;
+return cur});
+let seats=res.snapshot.val()||{};
+mySeat=seats[1]==myUid?1:0;
+onValue(ref(db,'rooms/'+room+'/players'),s=>{
+let opp=null;
+s.forEach(c=>{if(c.key!=myUid)opp=c.val()});
+window.setOnlineInfo(mySeat,s.size,opp?opp.name:null)});
+onValue(ref(db,'rooms/'+room+'/state'),s=>{
+let v=s.val();
+if(v&&v.by!=myUid)window.applyRemote(v)});
+}).catch(e=>{onlineDot.textContent='🔴 مش متصل';alert('Firebase: '+e.message)});
 </script>
-<script>
-let t=document.createElement('div');
-t.style.cssText='position:fixed;bottom:8px;left:8px;z-index:9999;background:#000;color:#0f0;padding:6px;border-radius:8px';
-document.body.appendChild(t);
-setInterval(()=>{try{t.textContent='ورقي '+hands[0].length+' | الدور '+turn}catch(e){t.textContent='مش شايف اللعبة'}},500);
-</script>
-<script type="module">
-import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-const db=getDatabase(getApp());
-let room=new URLSearchParams(location.search).get("room");
-let uid=null,seat=0,seatKnown=false,playerCount=1,lastVersion=0,lastJSON="",applying=false,lastRemote=null;
-let origCompPlay=compPlay;
-compPlay=function(p){if(playerCount<2)origCompPlay(p)};
-setInterval(()=>{
- document.querySelectorAll('button,div').forEach(e=>{
-  if(e.textContent.includes('روم ')&&e.textContent.includes('👥')){e.style.top='118px';e.style.right='8px'}
-  if(e.textContent.trim()=='🟢 متصل'){e.style.top='118px';e.style.left='8px'}
-  if(e.textContent.startsWith('ورقي '))e.style.display='none';
- });
- if(seatKnown&&seat>0){mainBtn.style.display='none';modeBtns.style.display='none'}
-},400);
-function rot(a,s){return a.map((_,i)=>a[(i+s)%a.length])}
-function unrot(a,s){let o=[];a.forEach((v,i)=>o[(i+s)%a.length]=v);return o}
-function snap(){
- return{hands,bone,chain,placed,leftEnd,rightEnd,turn,passes,over,mode,N,scores,teamScores,lastWinner,reveal,state,
- msgText:over?msg.textContent:'',mainText:mainBtn.textContent,mainDisplay:mainBtn.style.display};
-}
-function toCanonical(x){
- let c=JSON.parse(JSON.stringify(x));
- c.hands=unrot(c.hands,seat);c.scores=unrot(c.scores,seat);
- if(seat%2)c.teamScores=[c.teamScores[1],c.teamScores[0]];
- c.turn=(c.turn+seat)%c.N;
- if(c.lastWinner!==null)c.lastWinner=(c.lastWinner+seat)%c.N;
- return c;
-}
-function applyRemote(c){
- applying=true;
- let x=JSON.parse(JSON.stringify(c));
- hands=rot(x.hands,seat);scores=rot(x.scores,seat);
- teamScores=seat%2?[x.teamScores[1],x.teamScores[0]]:x.teamScores;
- bone=x.bone;chain=x.chain;placed=x.placed;leftEnd=x.leftEnd;rightEnd=x.rightEnd;
- turn=(x.turn-seat+x.N)%x.N;passes=x.passes;over=x.over;pending=null;
- mode=x.mode;N=x.N;reveal=x.reveal;state=x.state;
- lastWinner=x.lastWinner===null?null:(x.lastWinner-seat+x.N)%x.N;
- document.body.className=N==4?'four':'';
- if(over)msg.textContent=x.msgText;
- mainBtn.textContent=x.mainText;mainBtn.style.display=x.mainDisplay;
- modeBtns.style.display=state=='gameover'?'block':'none';
- draw();
- if(!over&&turn==0)startTimer();else stopTimer();
- lastJSON=JSON.stringify(snap());
- applying=false;
-}
-onAuthStateChanged(getAuth(),u=>{
- if(!u||uid)return;uid=u.uid;
- onValue(ref(db,"rooms/"+room+"/players"),s=>{
-  let arr=[];s.forEach(ch=>arr.push({id:ch.key,time:ch.val().time||0}));
-  arr.sort((a,b)=>a.time-b.time);playerCount=arr.length;
-  let i=arr.findIndex(x=>x.id==uid);
-  if(i>=0&&(!seatKnown||i!=seat)){seat=i;seatKnown=true;
-   if(lastRemote&&lastRemote.sender!=uid)applyRemote(lastRemote.game);}
- });
- onValue(ref(db,"rooms/"+room+"/game"),s=>{
-  let d=s.val();if(!d||d.sender==uid||d.version<=lastVersion)return;
-  lastVersion=d.version;lastRemote=d;
-  if(seatKnown)applyRemote(d.game);
- });
- setInterval(()=>{
-  if(!seatKnown||applying)return;
-  let x=snap(),j=JSON.stringify(x);
-  if(j==lastJSON)return;
-  if(state=='wait'&&!chain.length&&!hands[0].length&&!scores.some(v=>v))return;
-  lastJSON=j;lastVersion=Math.max(Date.now(),lastVersion+1);
-  set(ref(db,"rooms/"+room+"/game"),{sender:uid,version:lastVersion,game:toCanonical(x)});
- },300);
-});
-</script>
-<script>
-setInterval(()=>{
- document.querySelectorAll('button').forEach(e=>{
-  if(e.textContent.includes('روم ')&&e.textContent.includes('👥')){
-   e.style.top='152px';e.style.right='auto';e.style.left='8px';
-  }
- });
-},400);
-</script>
-<script>
-setInterval(()=>{
- document.querySelectorAll('button').forEach(e=>{
-  if(e.textContent.includes('روم ')&&e.textContent.includes('👥')){
-   e.style.setProperty('top','152px','important');
-   e.style.setProperty('left','8px','important');
-   e.style.setProperty('right','auto','important');
-   e.style.setProperty('width','auto','important');
-  }
- });
-},100);
-</script>
-<style>
-.roomFixed{top:152px!important;left:8px!important;right:auto!important;width:auto!important}
-</style>
-<script>
-setInterval(()=>{
- document.querySelectorAll('button').forEach(e=>{
-  if(e.textContent.includes('روم ')&&e.textContent.includes('👥'))e.classList.add('roomFixed');
- });
-},100);
-</script>
-<script>
-document.addEventListener('click',e=>{
- const b=e.target.closest('button');
- if(b&&b.textContent.includes('روم ')&&b.textContent.includes('👥')){
-  e.stopPropagation();e.preventDefault();
-  prompt('انسخ رابط الروم وابعه:',location.href);
- }
-},true);
-</script>
+</body></html>

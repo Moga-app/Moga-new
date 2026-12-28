@@ -3,82 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Moga</title>
+<title>Moga 👑</title>
 <style>
-*{box-sizing:border-box;font-family:Tahoma,Arial}
-body{margin:0;background:#0b1020;color:#fff;padding-bottom:70px}
-header{padding:16px;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:28px;font-weight:bold;color:#f6c945}
-.banner{margin:0 14px;height:110px;border-radius:18px;background:linear-gradient(135deg,#7c2d12,#f6c945);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
-.tabs{display:flex;gap:8px;padding:14px}
-.tab{flex:1;padding:10px;border:0;border-radius:20px;background:#1c2542;color:#fff}
+*{box-sizing:border-box;font-family:Tahoma,Arial;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1020;color:#fff;padding-bottom:72px}
+header{padding:14px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#f6c945}
+.pill{background:#1c2542;padding:7px 12px;border-radius:20px;font-size:14px}
+.banner{margin:0 14px;height:125px;border-radius:18px;overflow:hidden;position:relative}
+.banner img{width:100%;height:100%;object-fit:cover}
+.banner b{position:absolute;bottom:12px;right:14px;text-shadow:0 2px 8px #000;font-size:20px}
+.tabs{display:flex;gap:8px;padding:14px;overflow:auto}
+.tab{flex:1;white-space:nowrap;padding:10px 14px;border:0;border-radius:20px;background:#1c2542;color:#fff}
 .tab.on{background:#f6c945;color:#000;font-weight:bold}
-.room{margin:10px 14px;padding:16px;background:#151d38;border-radius:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.room b{font-size:18px}.room small{color:#aaa;display:block;margin-top:5px}
-.enter{background:#f6c945;border:0;padding:10px 18px;border-radius:20px;font-weight:bold}
-nav{position:fixed;bottom:0;left:0;right:0;background:#11182f;display:flex;padding:10px}
-nav button{flex:1;background:none;border:0;color:#fff;font-size:15px}
+.room{margin:10px 14px;background:#151d38;border-radius:16px;display:flex;gap:12px;padding:12px;align-items:center;cursor:pointer}
+.room img{width:72px;height:72px;border-radius:14px;object-fit:cover}
+.room b{font-size:17px}.room small{color:#9aa7c7;display:block;margin-top:5px;line-height:1.6}
+.enter{background:#f6c945;border:0;padding:10px 16px;border-radius:20px;font-weight:bold;margin-right:auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11182f;display:flex;padding:8px;z-index:5}
+nav button{flex:1;background:none;border:0;color:#cbd5f5;font-size:13px;line-height:1.5}
+nav button.on{color:#f6c945}
 .page{display:none}.page.on{display:block}
-.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:18px;text-align:center}
-.seat{width:64px;height:64px;margin:auto;border-radius:50%;background:#1c2542;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid #334}
-.seat.me{border-color:#f6c945}
-.chat{margin:14px;background:#151d38;border-radius:16px;padding:14px;min-height:150px}
-.bubble{background:#232f57;padding:9px 12px;border-radius:14px;margin:7px 0;width:fit-content}
-.bar{display:flex;gap:8px;margin:14px}
-.bar input{flex:1;padding:13px;border-radius:24px;border:0}
-.bar button{padding:0 18px;border:0;border-radius:24px;background:#f6c945;font-weight:bold}
-.gifts{display:flex;gap:10px;padding:0 14px}
-.gifts button{flex:1;font-size:24px;padding:12px;border:0;border-radius:14px;background:#1c2542}
-.card{margin:14px;padding:18px;background:#151d38;border-radius:16px}
-.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #26325c}
+.card{margin:12px 14px;padding:16px;background:#151d38;border-radius:16px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #26325c}
+.row:last-child{border:0}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;padding:16px;text-align:center}
+.seat{width:66px;height:66px;margin:auto;border-radius:50%;background:#1c2542;display:flex;align-items:center;justify-content:center;font-size:30px;border:3px solid #33406e;position:relative}
+.seat.gold{border-color:#f6c945;box-shadow:0 0 14px #f6c94588}
+.seat .mic{position:absolute;bottom:-4px;left:-4px;font-size:15px;background:#11182f;border-radius:50%;padding:2px}
+.chat{margin:12px 14px;background:#101831cc;border-radius:16px;padding:12px;height:170px;overflow:auto}
+.bubble{background:#232f57;padding:8px 12px;border-radius:14px;margin:6px 0;width:fit-content;max-width:85%}
+.bubble b{color:#f6c945}
+.bar{display:flex;gap:8px;margin:10px 14px}
+.bar input{flex:1;padding:13px;border-radius:24px;border:0;font-size:15px}
+.bar button{padding:0 16px;border:0;border-radius:24px;background:#f6c945;font-weight:bold}
+.actions{display:flex;gap:8px;margin:0 14px}
+.actions button{flex:1;padding:12px 4px;border:0;border-radius:14px;background:#1c2542;color:#fff;font-size:15px}
+.actions .gold{background:#f6c945;color:#000;font-weight:bold}
+.sheet{display:none;margin:12px 14px;background:#151d38;border-radius:16px;padding:14px}
+.giftGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.giftGrid button{background:#1c2542;border:0;border-radius:14px;color:#fff;padding:12px 2px;font-size:26px}
+.giftGrid small{display:block;font-size:12px;color:#f6c945;margin-top:5px}
+.avatar{width:96px;height:96px;border-radius:50%;margin:auto;background:#1c2542;display:flex;align-items:center;justify-content:center;font-size:54px;border:4px solid #f6c945;box-shadow:0 0 18px #f6c94566}
+.stats{display:flex;text-align:center}.stats div{flex:1}.stats b{font-size:19px}.stats small{color:#9aa7c7}
+.progress{height:10px;background:#26325c;border-radius:10px;overflow:hidden}
+.progress i{display:block;height:100%;width:45%;background:linear-gradient(90deg,#f6c945,#ff8a00)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+.grid button{background:#1c2542;border:0;border-radius:14px;color:#fff;padding:14px 2px;font-size:24px}
+.grid small{display:block;font-size:12px;margin-top:6px}
+.rank{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #26325c}
+.rank .face{font-size:34px}.rank small{color:#9aa7c7;display:block}
 #gameBox{display:none;position:fixed;inset:0;background:#000;z-index:9}
 #gameBox iframe{width:100%;height:calc(100% - 52px);border:0}
 #gameBox button{width:100%;height:52px;border:0;background:#f6c945;font-size:17px;font-weight:bold}
-#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#f6c945;color:#000;padding:10px 18px;border-radius:20px;display:none;z-index:10;font-weight:bold}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#f6c945;color:#000;padding:10px 18px;border-radius:20px;display:none;z-index:20;font-weight:bold;white-space:nowrap}
+.float{position:fixed;bottom:110px;right:40px;font-size:44px;z-index:8;animation:up 1.6s forwards}
+@keyframes up{to{transform:translateY(-260px);opacity:0}}
+.create{position:fixed;bottom:86px;left:16px;width:56px;height:56px;border-radius:50%;border:0;background:#f6c945;font-size:30px;font-weight:bold;z-index:4}
 </style>
 </head>
 <body>
 <div id="toast"></div>
 
 <section id="home" class="page on">
-<header><div class="logo">Moga 👑</div><div>🪙 <span id="coins">100000</span></div></header>
-<div class="banner">أهلاً بيك في Moga 🎉</div>
-<div class="tabs">
-<button class="tab on">الكل</button><button class="tab">🎮 ألعاب</button>
-<button class="tab">💬 دردشة</button><button class="tab">🎤 غناء</button>
-</div>
+<header><div class="logo">Moga 👑</div><div><span class="pill">🪙 <span class="coins">100000</span></span> <span class="pill">💎 36780</span></div></header>
+<div class="banner"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800"><b>أهلاً بيك في Moga 🎉</b></div>
+<div class="tabs" id="tabs"></div>
 <div id="rooms"></div>
+<button class="create" onclick="toast('إنشاء روم: قريباً 🏠')">+</button>
 </section>
 
 <section id="roomPage" class="page">
-<header><button class="enter" onclick="show('home')">رجوع</button><b id="roomTitle"></b><span></span></header>
+<header><button class="enter" style="margin:0" onclick="show('home')">رجوع</button><b id="roomTitle"></b><span class="pill">👁️ 128</span></header>
 <div class="seats" id="seats"></div>
-<div style="text-align:center"><button class="enter" id="playBtn" onclick="openGame()">🎲 العب دومينو</button></div>
-<div class="chat" id="chat"><div class="bubble">أهلاً بيك في الروم 👋</div></div>
-<div class="gifts">
-<button onclick="gift('🌹')">🌹</button><button onclick="gift('❤️')">❤️</button>
-<button onclick="gift('👑')">👑</button><button onclick="gift('🚗')">🚗</button>
+<div class="actions">
+<button class="gold" id="playBtn" onclick="openGame()">🎲 دومينو</button>
+<button id="micBtn" onclick="toggleMic()">🎤 مايكي</button>
+<button onclick="toggleSheet()">🎁 هدية</button>
+<button onclick="toast('تمت مشاركة الروم 🔗')">🔗 شارك</button>
 </div>
+<div class="sheet" id="giftSheet"><div class="giftGrid" id="giftGrid"></div></div>
+<div class="chat" id="chat"></div>
 <div class="bar"><input id="msg" placeholder="اكتب رسالة..."><button onclick="send()">إرسال</button></div>
 </section>
 
-<section id="me" class="page">
-<header><b>أنا</b></header>
-<div class="card" style="text-align:center"><div style="font-size:64px">😎</div><h3>إبراهيم</h3><p>Lv.2 ⭐</p></div>
-<div class="card">
-<div class="row"><span>🪙 عملاتي</span><b id="coins2">100000</b></div>
-<div class="row"><span>💎 الماس</span><b>36,780</b></div>
-<div class="row"><span>👑 VIP</span><b>غير مشترك</b></div>
+<section id="rankPage" class="page">
+<header><b style="font-size:20px">🏆 الترتيب</b></header>
+<div class="tabs"><button class="tab on">الأغنياء 🪙</button><button class="tab">النجوم ⭐</button><button class="tab">الرومات 🏠</button></div>
+<div class="card" id="rankList"></div>
+</section>
+
+<section id="msgs" class="page">
+<header><b style="font-size:20px">💬 الرسايل</b></header>
+<div class="card" id="chatList"></div>
+<div class="card" id="privateBox" style="display:none">
+<b id="privateName"></b>
+<div class="chat" id="privateChat" style="margin:10px 0;height:140px"></div>
+<div class="bar" style="margin:0"><input id="pmsg" placeholder="اكتب..."><button onclick="sendPrivate()">إرسال</button></div>
 </div>
 </section>
 
+<section id="me" class="page">
+<div class="card" style="text-align:center">
+<div class="avatar" id="myAvatar">😎</div>
+<h3 style="margin:10px 0 4px">إبراهيم 👑</h3>
+<small style="color:#9aa7c7">ID: 100245 • مصر 🇪🇬</small>
+<p>Lv.2 ⭐</p><div class="progress"><i></i></div>
+<div class="stats" style="margin-top:16px">
+<div><b>128</b><br><small>متابِع</small></div>
+<div><b>86</b><br><small>أتابع</small></div>
+<div><b>540</b><br><small>زائر</small></div>
+</div></div>
+<div class="card"><div class="grid">
+<button onclick="show('wallet')">🪙<small>المحفظة</small></button>
+<button onclick="show('store')">🛍️<small>المتجر</small></button>
+<button onclick="toast('حقيبتي 🎒 فيها إطاراتك وهداياك')">🎒<small>حقيبتي</small></button>
+<button onclick="toast('VIP 👑 اشترك وخد إطار دهبي')">👑<small>VIP</small></button>
+</div></div>
+<div class="card">
+<div class="row" onclick="show('settings')"><span>⚙️ الإعدادات</span><span>›</span></div>
+<div class="row" onclick="toast('مستواي Lv.2 ⭐ كمّل عشان تعلى')"><span>⭐ مستواي</span><b>Lv.2</b></div>
+<div class="row" onclick="toast('مهام اليوم 📋 ادخل روم وابعت هدية')"><span>📋 مهام اليوم</span><span>›</span></div>
+</div>
+</section>
+
+<section id="wallet" class="page">
+<header><button class="enter" style="margin:0" onclick="show('me')">رجوع</button><b>المحفظة 🪙</b><span></span></header>
+<div class="card" style="text-align:center"><div style="font-size:44px">🪙</div><h2 class="coins">100000</h2><p>💎 الماس: 36,780</p></div>
+<div class="card" id="chargeList"></div>
+</section>
+
+<section id="store" class="page">
+<header><button class="enter" style="margin:0" onclick="show('me')">رجوع</button><b>المتجر 🛍️</b><span class="pill">🪙 <span class="coins">100000</span></span></header>
+<div class="card"><b>الإطارات 🖼️</b><div class="grid" id="frames" style="margin-top:12px"></div></div>
+<div class="card"><b>دخوليات ✨</b><div class="grid" id="entries" style="margin-top:12px"></div></div>
+</section>
+
 <section id="settings" class="page">
-<header><b>الإعدادات</b></header>
+<header><button class="enter" style="margin:0" onclick="show('me')">رجوع</button><b>الإعدادات ⚙️</b><span></span></header>
 <div class="card">
 <div class="row"><span>🔔 الإشعارات</span><input type="checkbox" checked></div>
 <div class="row"><span>🎤 المايك</span><input type="checkbox" checked></div>
 <div class="row"><span>🌙 الوضع الليلي</span><input type="checkbox" checked></div>
-<div class="row"><span>اللغة</span><b>العربية</b></div>
+<div class="row"><span>🔒 حساب خاص</span><input type="checkbox"></div>
+<div class="row"><span>اللغة</span><b>العربية 🇪🇬</b></div>
+<div class="row" onclick="toast('Moga 👑 نسخة جديدة')"><span>ℹ️ عن التطبيق</span><span>›</span></div>
+<div class="row" onclick="toast('تم تسجيل الخروج 👋')"><span style="color:#ff6b6b">🚪 تسجيل خروج</span></div>
 </div>
 </section>
 
@@ -87,64 +157,99 @@ nav button{flex:1;background:none;border:0;color:#fff;font-size:15px}
 <iframe id="gameFrame"></iframe>
 </div>
 
-<nav>
-<button onclick="show('home')">🏠<br>الرئيسية</button>
+<nav id="nav">
+<button class="on" onclick="go('home',this)">🏠<br>الرئيسية</button>
+<button onclick="go('rankPage',this)">🏆<br>الترتيب</button>
 <button onclick="enterRoom('روم الدومينو 👑',true)">🎲<br>اللعبة</button>
-<button onclick="show('me')">😎<br>أنا</button>
-<button onclick="show('settings')">⚙️<br>إعدادات</button>
+<button onclick="go('msgs',this)">💬<br>الرسايل</button>
+<button onclick="go('me',this)">😎<br>أنا</button>
 </nav>
 
 <script>
-let coins=100000;
+let coins=100000,micOn=true,currentFriend="";
+const $=id=>document.getElementById(id);
+const cats=["الكل","🎮 ألعاب","💬 دردشة","🎤 غناء","🌙 سهر","🇪🇬 مصر"];
+$("tabs").innerHTML=cats.map((c,i)=>`<button class="tab ${i==0?'on':''}" onclick="pickTab(this)">${c}</button>`).join("");
+function pickTab(b){document.querySelectorAll("#tabs .tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");toast(b.textContent)}
+
 const roomsData=[
-["روم الدومينو 👑","8 مقاعد • لعبة شغالة",true],
-["روم الأصدقاء 💬","دردشة عامة",false],
-["روم الغناء 🎤","غنّي واسمع",false],
-["روم السهر 🌙","سهرة للصبح",false]
+["روم الدومينو 👑","🇪🇬 • 8 مقاعد • لعبة شغالة","👁️ 128",true,"photo-1610890716171-6b1bb98ffd09"],
+["روم الأصدقاء 💬","🇪🇬 • دردشة عامة","👁️ 86",false,"photo-1529156069898-49953e39b3ac"],
+["روم الغناء 🎤","🇸🇦 • غنّي واسمع","👁️ 64",false,"photo-1511671782779-c97d3d27a1d4"],
+["روم السهر 🌙","🇪🇬 • سهرة للصبح","👁️ 52",false,"photo-1470229722913-7c0e2dbbafd3"],
+["روم الضحك 😂","🇲🇦 • نكت وضحك","👁️ 41",false,"photo-1543807535-eceef0bc6599"]
 ];
-rooms.innerHTML=roomsData.map(r=>`
-<div class="room" onclick="enterRoom('${r[0]}',${r[2]})">
-<div><b>${r[0]}</b><small>${r[1]}</small></div>
+$("rooms").innerHTML=roomsData.map(r=>`
+<div class="room" onclick="enterRoom('${r[0]}',${r[3]})">
+<img src="https://images.unsplash.com/${r[4]}?w=300">
+<div><b>${r[0]}</b><small>${r[1]}<br>${r[2]}</small></div>
 <button class="enter">دخول</button></div>`).join("");
 
-function show(id){
-document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
-document.getElementById(id).classList.add("on");
-}
+const people=[["إبراهيم","😎",1],["أحمد","🦁",1],["سارة","🌸",0],["محمد","🐺",0],["نور","🦊",0],["كريم","🤖",0],["منى","🐱",0],["فاضي","➕",0]];
 function enterRoom(name,isGame){
-roomTitle.textContent=name;
-playBtn.style.display=isGame?"inline-block":"none";
-seats.innerHTML=Array.from({length:8},(_,i)=>`
-<div><div class="seat ${i==0?"me":""}">${i==0?"😎":"🎤"}</div>
-<small>${i==0?"إبراهيم":"مقعد "+(i+1)}</small></div>`).join("");
+$("roomTitle").textContent=name;
+$("playBtn").style.display=isGame?"block":"none";
+$("seats").innerHTML=people.map((p,i)=>`
+<div onclick="toast('${p[0]} ${p[1]}')"><div class="seat ${p[2]?'gold':''}">${p[1]}<span class="mic">${i==7?'':'🎤'}</span></div>
+<small>${p[0]}</small></div>`).join("");
+$("chat").innerHTML=`<div class="bubble"><b>النظام:</b> أهلاً بيك في ${name} 👋</div>
+<div class="bubble"><b>أحمد 🦁:</b> منور يا إبراهيم 🔥</div>`;
 show("roomPage");
 }
+function show(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0)}
+function go(id,b){show(id);document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+function toggleMic(){micOn=!micOn;$("micBtn").textContent=micOn?"🎤 مايكي":"🔇 مقفول";toast(micOn?"المايك اشتغل 🎤":"المايك اتقفل 🔇")}
+function toggleSheet(){let s=$("giftSheet");s.style.display=s.style.display=="block"?"none":"block"}
+
+const gifts=[["🌹",10],["❤️",50],["👑",500],["🚗",1000],["🏰",5000],["🦁",10000],["💎",200],["🎂",100]];
+$("giftGrid").innerHTML=gifts.map(g=>`<button onclick="gift('${g[0]}',${g[1]})">${g[0]}<small>🪙 ${g[1]}</small></button>`).join("");
+function gift(g,price){
+if(coins<price)return toast("عملاتك مش كفاية 🪙");
+coins-=price;updateCoins();
+$("chat").innerHTML+=`<div class="bubble"><b>إبراهيم 😎</b> بعت هدية ${g}</div>`;
+let f=document.createElement("div");f.className="float";f.textContent=g;document.body.appendChild(f);
+setTimeout(()=>f.remove(),1600);$("chat").scrollTop=99999;
+}
 function send(){
-if(!msg.value.trim())return;
-chat.innerHTML+=`<div class="bubble">${msg.value}</div>`;
-msg.value="";chat.scrollTop=99999;
+let v=$("msg").value.trim();if(!v)return;
+$("chat").innerHTML+=`<div class="bubble"><b>إبراهيم 😎:</b> ${v}</div>`;
+$("msg").value="";$("chat").scrollTop=99999;
+setTimeout(()=>{$("chat").innerHTML+=`<div class="bubble"><b>سارة 🌸:</b> 😂🔥</div>`;$("chat").scrollTop=99999},900);
 }
-function gift(g){
-coins-=100;updateCoins();
-chat.innerHTML+=`<div class="bubble">بعت هدية ${g}</div>`;
-toast("تم إرسال الهدية "+g);
+function updateCoins(){document.querySelectorAll(".coins").forEach(x=>x.textContent=coins.toLocaleString())}
+
+const ranks=[["🥇","أحمد","🦁","2,450,000"],["🥈","سارة","🌸","1,980,000"],["🥉","محمد","🐺","1,540,000"],["4","إبراهيم","😎","100,000"],["5","نور","🦊","86,000"]];
+$("rankList").innerHTML=ranks.map(r=>`<div class="rank"><b>${r[0]}</b><span class="face">${r[2]}</span><div><b>${r[1]}</b><small>🪙 ${r[3]}</small></div></div>`).join("");
+
+const friends=[["أحمد","🦁","يلا نلعب دومينو 🎲"],["سارة","🌸","منور الروم 🌸"],["محمد","🐺","ابعتلي هدية 😂"]];
+$("chatList").innerHTML=friends.map(f=>`<div class="rank" onclick="openPrivate('${f[0]}','${f[1]}')"><span class="face">${f[1]}</span><div><b>${f[0]}</b><small>${f[2]}</small></div></div>`).join("");
+function openPrivate(name,face){
+currentFriend=name;$("privateBox").style.display="block";
+$("privateName").textContent=face+" "+name;
+$("privateChat").innerHTML=`<div class="bubble"><b>${name}:</b> أهلاً يا إبراهيم 👋</div>`;
 }
-function updateCoins(){
-document.getElementById("coins").textContent=coins.toLocaleString();
-coins2.textContent=coins.toLocaleString();
+function sendPrivate(){
+let v=$("pmsg").value.trim();if(!v)return;
+$("privateChat").innerHTML+=`<div class="bubble"><b>أنا:</b> ${v}</div>`;$("pmsg").value="";
+setTimeout(()=>{$("privateChat").innerHTML+=`<div class="bubble"><b>${currentFriend}:</b> تمام يا شريكي 👍</div>`},900);
 }
-function openGame(){
-gameFrame.src="https://moga-app.github.io/Moga/game.html";
-gameBox.style.display="block";
+
+$("chargeList").innerHTML=[[1000,"10 جنيه"],[5000,"45 جنيه"],[10000,"85 جنيه"],[50000,"400 جنيه"]].map(c=>`
+<div class="row"><span>🪙 ${c[0].toLocaleString()}</span><button class="enter" style="margin:0" onclick="charge(${c[0]})">${c[1]}</button></div>`).join("");
+function charge(n){coins+=n;updateCoins();toast("اتشحنت 🪙 "+n.toLocaleString())}
+
+$("frames").innerHTML=[["🟡","دهبي",1000],["🔵","أزرق",500],["🟣","بنفسجي",800],["🔴","أحمر",500]].map(f=>`
+<button onclick="buyFrame('${f[0]}',${f[2]})">${f[0]}<small>${f[1]}<br>🪙 ${f[2]}</small></button>`).join("");
+function buyFrame(f,price){
+if(coins<price)return toast("عملاتك مش كفاية 🪙");
+coins-=price;updateCoins();toast("اشتريت الإطار "+f+" واتركب عليك ✨");
 }
-function closeGame(){
-gameBox.style.display="none";gameFrame.src="";
-}
-function toast(t){
-let x=document.getElementById("toast");
-x.textContent=t;x.style.display="block";
-setTimeout(()=>x.style.display="none",1800);
-}
+$("entries").innerHTML=[["🚗","عربية",2000],["✈️","طيارة",3000],["🐉","تنين",10000],["👑","تاج",5000]].map(e=>`
+<button onclick="toast('دخولية ${e[1]} ${e[0]} قريباً')">${e[0]}<small>${e[1]}<br>🪙 ${e[2]}</small></button>`).join("");
+
+function openGame(){$("gameFrame").src="https://moga-app.github.io/Moga/game.html";$("gameBox").style.display="block"}
+function closeGame(){$("gameBox").style.display="none";$("gameFrame").src=""}
+function toast(t){let x=$("toast");x.textContent=t;x.style.display="block";setTimeout(()=>x.style.display="none",1800)}
 </script>
 </body>
 </html>

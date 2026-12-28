@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دومينو</title>
 <style>
-*{box-sizing:border-box;font-family:Tahoma}body{zoom:.82;margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:10px;text-align:center}
-body.four{padding:4px}
+*{box-sizing:border-box;font-family:Tahoma}body{zoom:.82;margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:10px 10px 80px;text-align:center}
+body.four{padding:4px 4px 80px}
 #seats{display:flex;justify-content:center;gap:6px;background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px 4px;margin-bottom:6px}
 .seat{cursor:pointer;text-align:center;width:40px}
 .seat .avatar{width:36px;height:36px;font-size:19px;filter:none;opacity:1}
@@ -90,7 +90,7 @@ let timerSound=true,gameSound=true,audioCtx=null;
 let mySeat=0,online=false,applying=false,lastHash='',playerCount=1;
 let roomCode=new URLSearchParams(location.search).get('room');
 if(!roomCode){roomCode=Math.floor(1000+Math.random()*9000)+'';history.replaceState(null,'','?room='+roomCode)}
-function copyRoom(){prompt('انسخ رابط الروم وابعه:',location.href)}
+async function copyRoom(){let u=location.href;if(navigator.share){try{await navigator.share({title:'دومينو',text:'ادخل الروم والعب معايا',url:u});return}catch(e){}}try{await navigator.clipboard.writeText(u);roomBtn.textContent='اتنسخ الرابط ✅';setTimeout(updateRoomBtn,2000)}catch(e){prompt('انسخ رابط الروم:',u)}}
 function updateRoomBtn(){roomBtn.textContent='روم '+roomCode+' 👥 '+playerCount+' 📋'}
 updateRoomBtn();
 let seatList=[

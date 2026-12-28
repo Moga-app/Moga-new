@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دومينو</title>
 <style>
-*{box-sizing:border-box;font-family:Tahoma}body{zoom:.82;margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:10px 10px 80px;text-align:center}
-body.four{padding:4px 4px 80px}
+*{box-sizing:border-box;font-family:Tahoma}body{zoom:.82;margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:10px 10px 110px;text-align:center}
+body.four{padding:4px 4px 110px}
 #seats{display:flex;justify-content:center;gap:6px;background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px 4px;margin-bottom:6px}
 .seat{cursor:pointer;text-align:center;width:40px}
 .seat .avatar{width:36px;height:36px;font-size:19px;filter:none;opacity:1}
@@ -55,11 +55,11 @@ p{margin:5px}
 .avatar{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef3c7,#d4a017);border:3px solid #8a6d2f;font-size:22px;vertical-align:middle;filter:grayscale(1);opacity:.45;transition:all .3s}
 .avatar.on{filter:none;opacity:1;border-color:#f6c945;box-shadow:0 0 18px #f6c945;transform:scale(1.15)}
 .side .avatar{width:34px;height:34px;font-size:18px}
-#roomBtn{position:fixed;bottom:14px;left:14px;z-index:9999;margin:0;padding:10px 16px;font-size:15px;box-shadow:0 0 18px #d4a017}
-#homeBtn{position:fixed;bottom:14px;right:14px;z-index:9999;width:52px;height:52px;border-radius:50%;margin:0;padding:0;font-size:26px;background:radial-gradient(circle,#fff0b3,#d4a017);box-shadow:0 0 18px #d4a017}
-#onlineDot{position:fixed;top:8px;left:8px;z-index:9999;background:#000a;color:#fff;padding:5px 10px;border-radius:20px;font-size:13px}
+#roomBtn{position:fixed;bottom:14px;left:14px;z-index:9999;margin:0;padding:6px 12px;font-size:13px;box-shadow:0 0 14px #d4a017}
+#homeBtn{position:fixed;bottom:10px;right:14px;z-index:9999;width:44px;height:44px;border-radius:50%;margin:0;padding:0;font-size:22px;background:radial-gradient(circle,#fff0b3,#d4a017);box-shadow:0 0 14px #d4a017}
+#onlineDot{position:fixed;bottom:52px;left:14px;z-index:9999;background:#000a;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px}
 </style></head><body>
-<button id="roomBtn" onclick="copyRoom()">روم .... 👥 1 📋</button>
+<button id="roomBtn" onclick="copyRoom()">روم 1000 👥 1 📋</button>
 <button id="homeBtn" onclick="location.href='index.html'">🏠</button>
 <div id="onlineDot">⚪ بيتصل</div>
 <div id="seats"></div>
@@ -89,7 +89,7 @@ let reveal=false,state='wait',timeLeft=30,timerInt=null;
 let timerSound=true,gameSound=true,audioCtx=null;
 let mySeat=0,online=false,applying=false,lastHash='',playerCount=1;
 let roomCode=new URLSearchParams(location.search).get('room');
-if(!roomCode){roomCode=Math.floor(1000+Math.random()*9000)+'';localStorage.setItem('hostRoom',roomCode);history.replaceState(null,'','?room='+roomCode+'&host=1')}
+if(!roomCode){roomCode='1000';localStorage.setItem('hostRoom',roomCode);history.replaceState(null,'','?room='+roomCode+'&host=1')}
 async function copyRoom(){let u=location.origin+location.pathname+'?room='+roomCode;if(navigator.share){try{await navigator.share({title:'دومينو',text:'ادخل الروم والعب معايا',url:u});return}catch(e){}}try{await navigator.clipboard.writeText(u);roomBtn.textContent='اتنسخ الرابط ✅';setTimeout(updateRoomBtn,2000)}catch(e){prompt('انسخ رابط الروم:',u)}}
 function updateRoomBtn(){roomBtn.textContent='روم '+roomCode+' 👥 '+playerCount+' 📋'}
 updateRoomBtn();
@@ -364,11 +364,11 @@ draw();
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getDatabase,ref,set,onValue,onDisconnect}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import{getDatabase,ref,set,onValue,onDisconnect,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyASrH125_ADOvri6V5foszcmo7CyCvsA64",authDomain:"moga-a4ae9.firebaseapp.com",databaseURL:"https://moga-a4ae9-default-rtdb.europe-west1.firebasedatabase.app",projectId:"moga-a4ae9",storageBucket:"moga-a4ae9.firebasestorage.app",messagingSenderId:"1083251979053",appId:"1:1083251979053:web:7d884fe76be5b2ee60d9a4"});
 const auth=getAuth(app),db=getDatabase(app);
 const params=new URLSearchParams(location.search);
-const room=params.get('room');
+const room=params.get('room')||'1000';
 const isHost=params.get('host')=='1'||localStorage.getItem('hostRoom')==room;
 let myUid=null,hostUid=null,count=1,oppName=null;
 function pushInfo(){if(myUid)window.setOnlineInfo(hostUid==myUid||(isHost&&!hostUid)?0:1,count,oppName)}
@@ -383,7 +383,7 @@ onDisconnect(pres).update({online:false,time:Date.now()});
 let p=ref(db,'rooms/'+room+'/players/'+myUid);
 set(p,{time:Date.now(),name:myName});
 onDisconnect(p).remove();
-if(isHost)set(ref(db,'rooms/'+room+'/host'),myUid);
+if(isHost)runTransaction(ref(db,'rooms/'+room+'/host'),cur=>cur||myUid);
 onValue(ref(db,'rooms/'+room+'/host'),s=>{hostUid=s.val();pushInfo()});
 onValue(ref(db,'rooms/'+room+'/players'),s=>{
 count=s.size;oppName=null;

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moga</title>
+<style>
+*{box-sizing:border-box;font-family:Tahoma,Arial}
+body{margin:0;background:#0b1020;color:#fff;padding-bottom:70px}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:bold;color:#f6c945}
+.banner{margin:0 14px;height:110px;border-radius:18px;background:linear-gradient(135deg,#7c2d12,#f6c945);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+.tabs{display:flex;gap:8px;padding:14px}
+.tab{flex:1;padding:10px;border:0;border-radius:20px;background:#1c2542;color:#fff}
+.tab.on{background:#f6c945;color:#000;font-weight:bold}
+.room{margin:10px 14px;padding:16px;background:#151d38;border-radius:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.room b{font-size:18px}.room small{color:#aaa;display:block;margin-top:5px}
+.enter{background:#f6c945;border:0;padding:10px 18px;border-radius:20px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#11182f;display:flex;padding:10px}
+nav button{flex:1;background:none;border:0;color:#fff;font-size:15px}
+.page{display:none}.page.on{display:block}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:18px;text-align:center}
+.seat{width:64px;height:64px;margin:auto;border-radius:50%;background:#1c2542;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid #334}
+.seat.me{border-color:#f6c945}
+.chat{margin:14px;background:#151d38;border-radius:16px;padding:14px;min-height:150px}
+.bubble{background:#232f57;padding:9px 12px;border-radius:14px;margin:7px 0;width:fit-content}
+.bar{display:flex;gap:8px;margin:14px}
+.bar input{flex:1;padding:13px;border-radius:24px;border:0}
+.bar button{padding:0 18px;border:0;border-radius:24px;background:#f6c945;font-weight:bold}
+.gifts{display:flex;gap:10px;padding:0 14px}
+.gifts button{flex:1;font-size:24px;padding:12px;border:0;border-radius:14px;background:#1c2542}
+.card{margin:14px;padding:18px;background:#151d38;border-radius:16px}
+.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #26325c}
+#gameBox{display:none;position:fixed;inset:0;background:#000;z-index:9}
+#gameBox iframe{width:100%;height:calc(100% - 52px);border:0}
+#gameBox button{width:100%;height:52px;border:0;background:#f6c945;font-size:17px;font-weight:bold}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#f6c945;color:#000;padding:10px 18px;border-radius:20px;display:none;z-index:10;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<section id="home" class="page on">
+<header><div class="logo">Moga 👑</div><div>🪙 <span id="coins">100000</span></div></header>
+<div class="banner">أهلاً بيك في Moga 🎉</div>
+<div class="tabs">
+<button class="tab on">الكل</button><button class="tab">🎮 ألعاب</button>
+<button class="tab">💬 دردشة</button><button class="tab">🎤 غناء</button>
+</div>
+<div id="rooms"></div>
+</section>
+
+<section id="roomPage" class="page">
+<header><button class="enter" onclick="show('home')">رجوع</button><b id="roomTitle"></b><span></span></header>
+<div class="seats" id="seats"></div>
+<div style="text-align:center"><button class="enter" id="playBtn" onclick="openGame()">🎲 العب دومينو</button></div>
+<div class="chat" id="chat"><div class="bubble">أهلاً بيك في الروم 👋</div></div>
+<div class="gifts">
+<button onclick="gift('🌹')">🌹</button><button onclick="gift('❤️')">❤️</button>
+<button onclick="gift('👑')">👑</button><button onclick="gift('🚗')">🚗</button>
+</div>
+<div class="bar"><input id="msg" placeholder="اكتب رسالة..."><button onclick="send()">إرسال</button></div>
+</section>
+
+<section id="me" class="page">
+<header><b>أنا</b></header>
+<div class="card" style="text-align:center"><div style="font-size:64px">😎</div><h3>إبراهيم</h3><p>Lv.2 ⭐</p></div>
+<div class="card">
+<div class="row"><span>🪙 عملاتي</span><b id="coins2">100000</b></div>
+<div class="row"><span>💎 الماس</span><b>36,780</b></div>
+<div class="row"><span>👑 VIP</span><b>غير مشترك</b></div>
+</div>
+</section>
+
+<section id="settings" class="page">
+<header><b>الإعدادات</b></header>
+<div class="card">
+<div class="row"><span>🔔 الإشعارات</span><input type="checkbox" checked></div>
+<div class="row"><span>🎤 المايك</span><input type="checkbox" checked></div>
+<div class="row"><span>🌙 الوضع الليلي</span><input type="checkbox" checked></div>
+<div class="row"><span>اللغة</span><b>العربية</b></div>
+</div>
+</section>
+
+<div id="gameBox">
+<button onclick="closeGame()">✖ اقفل اللعبة وارجع للروم</button>
+<iframe id="gameFrame"></iframe>
+</div>
+
+<nav>
+<button onclick="show('home')">🏠<br>الرئيسية</button>
+<button onclick="enterRoom('روم الدومينو 👑',true)">🎲<br>اللعبة</button>
+<button onclick="show('me')">😎<br>أنا</button>
+<button onclick="show('settings')">⚙️<br>إعدادات</button>
+</nav>
+
+<script>
+let coins=100000;
+const roomsData=[
+["روم الدومينو 👑","8 مقاعد • لعبة شغالة",true],
+["روم الأصدقاء 💬","دردشة عامة",false],
+["روم الغناء 🎤","غنّي واسمع",false],
+["روم السهر 🌙","سهرة للصبح",false]
+];
+rooms.innerHTML=roomsData.map(r=>`
+<div class="room" onclick="enterRoom('${r[0]}',${r[2]})">
+<div><b>${r[0]}</b><small>${r[1]}</small></div>
+<button class="enter">دخول</button></div>`).join("");
+
+function show(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+document.getElementById(id).classList.add("on");
+}
+function enterRoom(name,isGame){
+roomTitle.textContent=name;
+playBtn.style.display=isGame?"inline-block":"none";
+seats.innerHTML=Array.from({length:8},(_,i)=>`
+<div><div class="seat ${i==0?"me":""}">${i==0?"😎":"🎤"}</div>
+<small>${i==0?"إبراهيم":"مقعد "+(i+1)}</small></div>`).join("");
+show("roomPage");
+}
+function send(){
+if(!msg.value.trim())return;
+chat.innerHTML+=`<div class="bubble">${msg.value}</div>`;
+msg.value="";chat.scrollTop=99999;
+}
+function gift(g){
+coins-=100;updateCoins();
+chat.innerHTML+=`<div class="bubble">بعت هدية ${g}</div>`;
+toast("تم إرسال الهدية "+g);
+}
+function updateCoins(){
+document.getElementById("coins").textContent=coins.toLocaleString();
+coins2.textContent=coins.toLocaleString();
+}
+function openGame(){
+gameFrame.src="https://moga-app.github.io/Moga/game.html";
+gameBox.style.display="block";
+}
+function closeGame(){
+gameBox.style.display="none";gameFrame.src="";
+}
+function toast(t){
+let x=document.getElementById("toast");
+x.textContent=t;x.style.display="block";
+setTimeout(()=>x.style.display="none",1800);
+}
+</script>
+</body>
+</html>

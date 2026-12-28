@@ -351,3 +351,76 @@ t.style.cssText='position:fixed;bottom:8px;left:8px;z-index:9999;background:#000
 document.body.appendChild(t);
 setInterval(()=>{try{t.textContent='ورقي '+hands[0].length+' | الدور '+turn}catch(e){t.textContent='مش شايف اللعبة'}},500);
 </script>
+<script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getDatabase,ref,set,onValue}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const db=getDatabase(getApp());
+let room=new URLSearchParams(location.search).get("room");
+let uid=null,seat=0,seatKnown=false,playerCount=1,lastVersion=0,lastJSON="",applying=false,lastRemote=null;
+let origCompPlay=compPlay;
+compPlay=function(p){if(playerCount<2)origCompPlay(p)};
+setInterval(()=>{
+ document.querySelectorAll('button,div').forEach(e=>{
+  if(e.textContent.includes('روم ')&&e.textContent.includes('👥')){e.style.top='118px';e.style.right='8px'}
+  if(e.textContent.trim()=='🟢 متصل'){e.style.top='118px';e.style.left='8px'}
+  if(e.textContent.startsWith('ورقي '))e.style.display='none';
+ });
+ if(seatKnown&&seat>0){mainBtn.style.display='none';modeBtns.style.display='none'}
+},400);
+function rot(a,s){return a.map((_,i)=>a[(i+s)%a.length])}
+function unrot(a,s){let o=[];a.forEach((v,i)=>o[(i+s)%a.length]=v);return o}
+function snap(){
+ return{hands,bone,chain,placed,leftEnd,rightEnd,turn,passes,over,mode,N,scores,teamScores,lastWinner,reveal,state,
+ msgText:over?msg.textContent:'',mainText:mainBtn.textContent,mainDisplay:mainBtn.style.display};
+}
+function toCanonical(x){
+ let c=JSON.parse(JSON.stringify(x));
+ c.hands=unrot(c.hands,seat);c.scores=unrot(c.scores,seat);
+ if(seat%2)c.teamScores=[c.teamScores[1],c.teamScores[0]];
+ c.turn=(c.turn+seat)%c.N;
+ if(c.lastWinner!==null)c.lastWinner=(c.lastWinner+seat)%c.N;
+ return c;
+}
+function applyRemote(c){
+ applying=true;
+ let x=JSON.parse(JSON.stringify(c));
+ hands=rot(x.hands,seat);scores=rot(x.scores,seat);
+ teamScores=seat%2?[x.teamScores[1],x.teamScores[0]]:x.teamScores;
+ bone=x.bone;chain=x.chain;placed=x.placed;leftEnd=x.leftEnd;rightEnd=x.rightEnd;
+ turn=(x.turn-seat+x.N)%x.N;passes=x.passes;over=x.over;pending=null;
+ mode=x.mode;N=x.N;reveal=x.reveal;state=x.state;
+ lastWinner=x.lastWinner===null?null:(x.lastWinner-seat+x.N)%x.N;
+ document.body.className=N==4?'four':'';
+ if(over)msg.textContent=x.msgText;
+ mainBtn.textContent=x.mainText;mainBtn.style.display=x.mainDisplay;
+ modeBtns.style.display=state=='gameover'?'block':'none';
+ draw();
+ if(!over&&turn==0)startTimer();else stopTimer();
+ lastJSON=JSON.stringify(snap());
+ applying=false;
+}
+onAuthStateChanged(getAuth(),u=>{
+ if(!u||uid)return;uid=u.uid;
+ onValue(ref(db,"rooms/"+room+"/players"),s=>{
+  let arr=[];s.forEach(ch=>arr.push({id:ch.key,time:ch.val().time||0}));
+  arr.sort((a,b)=>a.time-b.time);playerCount=arr.length;
+  let i=arr.findIndex(x=>x.id==uid);
+  if(i>=0&&(!seatKnown||i!=seat)){seat=i;seatKnown=true;
+   if(lastRemote&&lastRemote.sender!=uid)applyRemote(lastRemote.game);}
+ });
+ onValue(ref(db,"rooms/"+room+"/game"),s=>{
+  let d=s.val();if(!d||d.sender==uid||d.version<=lastVersion)return;
+  lastVersion=d.version;lastRemote=d;
+  if(seatKnown)applyRemote(d.game);
+ });
+ setInterval(()=>{
+  if(!seatKnown||applying)return;
+  let x=snap(),j=JSON.stringify(x);
+  if(j==lastJSON)return;
+  if(state=='wait'&&!chain.length&&!hands[0].length&&!scores.some(v=>v))return;
+  lastJSON=j;lastVersion=Math.max(Date.now(),lastVersion+1);
+  set(ref(db,"rooms/"+room+"/game"),{sender:uid,version:lastVersion,game:toCanonical(x)});
+ },300);
+});
+</script>

@@ -1,3 +1,4 @@
+<!-- v28 -->
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>دومينو</title>
 <style>
 *{box-sizing:border-box;font-family:Tahoma;-webkit-tap-highlight-color:transparent}
@@ -499,4 +500,37 @@ let pres=ref(db,'presence/'+myUid);
 set(pres,{online:true,page:'domino',room:room,name:myName,time:Date.now()});
 onDisconnect(pres).update({online:false,time:Date.now()});
 let p=ref(db,'rooms/'+room+'/players/'+myUid);
-set
+set(p,{time:Date.now(),name:myName,photo:myPhoto,mic:true,seat:isHost?0:-1});
+onDisconnect(p).remove();
+if(isHost)set(ref(db,'rooms/'+room+'/host'),myUid);
+onValue(ref(db,'rooms/'+room+'/host'),s=>{hostUid=s.val();pushInfo()});
+onValue(ref(db,'rooms/'+room+'/players'),s=>{
+count=s.size;players=s.val()||{};oppName=null;
+Object.keys(players).forEach(uid=>{if(uid!=myUid)oppName=players[uid].name});
+pushInfo()});
+onValue(ref(db,'rooms/'+room+'/mutes'),s=>{mutes=s.val()||{};pushInfo()});
+onValue(ref(db,'rooms/'+room+'/locks'),s=>{locks=s.val()||{};pushInfo()});
+onValue(ref(db,'rooms/'+room+'/invite/'+myUid),s=>{
+let v=s.val();
+if(v&&Date.now()-v.time<15000)window.micInvite(v.seat)});
+onValue(ref(db,'rooms/'+room+'/kicked/'+myUid),s=>{
+if(s.val()&&Date.now()-s.val()<10000){alert('صاحب الروم طردك 👢');location.href='index.html'}});
+onValue(ref(db,'rooms/'+room+'/banned/'+myUid),s=>{
+if(s.val()){alert('انت محظور من الروم 🚫');location.href='index.html'}});
+onValue(ref(db,'rooms/'+room+'/state'),s=>{
+let v=s.val();
+if(v&&v.by!=myUid)window.applyRemote(v)})}
+signInAnonymously(auth).then(async u=>{
+myUid=u.user.uid;
+if(!isHost){
+let ps=await get(ref(db,'rooms/'+room+'/pass'));
+let pass=ps.val();
+if(pass){
+window.askPass(entered=>{
+if(entered===pass)join();
+else{alert('الرقم السري غلط ❌');location.href='index.html'}});
+return}}
+join();
+}).catch(e=>{onlineDot.textContent='🔴 مش متصل';alert('Firebase: '+e.message)});
+</script>
+</body></html>

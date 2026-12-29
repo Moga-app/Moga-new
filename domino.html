@@ -1,10 +1,10 @@
-<!-- v30 -->
+<!-- v31 -->
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>دومينو</title>
 <style>
 *{box-sizing:border-box;font-family:Tahoma;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:5px 5px 52px;text-align:center;display:flex;flex-direction:column;touch-action:manipulation}
-#seats{display:flex;justify-content:center;gap:4px;background:#0007;border:2px solid #d4a017;border-radius:14px;padding:3px;margin-bottom:3px;flex:0 0 auto}
+#seats{display:flex;direction:ltr;justify-content:center;gap:4px;background:#0007;border:2px solid #d4a017;border-radius:14px;padding:3px;margin-bottom:3px;flex:0 0 auto}
 .seat{cursor:pointer;text-align:center;width:36px}
 .seat .avatar{width:30px;height:30px;font-size:16px;filter:none;opacity:1;overflow:hidden}
 .seat .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -264,16 +264,17 @@ shuffle(all);hands=[];for(let p=0;p<N;p++)hands.push(all.slice(p*7,p*7+7));
 bone=all.slice(N*7);boneN=bone.length;chain=[];placed=[];passes=0;over=false;pending=null;reveal=false;state='playing';msg.textContent='';
 endPending=false;endDone=false;revealData={};
 mainBtn.style.display='none';modeBtns.style.display='none';
+if(lastWinner!==null){turn=lastWinner;
 if(online&&N==2&&window.dealHands)window.dealHands(hands[0],hands[1],bone,oppUid);
-if(lastWinner!==null){turn=lastWinner;draw();
+draw();
 if(turn!=0){if(online)msg.textContent='دور اللي قدامك 👥';else setTimeout(()=>compPlay(turn),1100)}else startTimer();return}
 let best=null,who=0;
 hands.forEach((h,p)=>h.forEach(t=>{if(t[0]==t[1]&&(!best||t[0]>best[0])){best=t;who=p}}));
 if(best){chain=[best];hands[who].splice(hands[who].indexOf(best),1);
 placed.push({v:best,left:169,top:rowY(2)-26,w:26,h:52,cls:'vTile'});
-leftEnd={x:169,seg:2,dir:-1};rightEnd={x:195,seg:2,dir:1};turn=(who+1)%N;
-if(online&&N==2&&window.dealHands)window.dealHands(hands[0],hands[1],bone,oppUid)}
+leftEnd={x:169,seg:2,dir:-1};rightEnd={x:195,seg:2,dir:1};turn=(who+1)%N}
 else turn=0;
+if(online&&N==2&&window.dealHands)window.dealHands(hands[0],hands[1],bone,oppUid);
 draw();
 if(turn!=0){if(online)msg.textContent='دور اللي قدامك 👥';else setTimeout(()=>compPlay(turn),1100)}else startTimer()}
 function ends(){return chain.length?[chain[0][0],chain[chain.length-1][1]]:[null,null]}
@@ -342,7 +343,9 @@ function drawTile(){
 if(over||turn!=0||!boneN||hands[0].some(canPlay)||waitingDraw)return;
 if(online&&mySeat==1){waitingDraw=true;msg.textContent='بيسحب من البنك…';if(window.requestDraw)window.requestDraw();return}
 if(!bone.length)return;
-sndDraw();hands[0].push(bone.pop());boneN=bone.length;draw();
+sndDraw();hands[0].push(bone.pop());boneN=bone.length;
+if(window.saveBone)window.saveBone(bone);
+draw();
 if(hands[0].some(canPlay))startTimer();
 else if(!boneN){passes++;msg.textContent='ما معاكش لعب، الدور عدى ⏭️';setTimeout(nextTurn,900)}}
 window.gotTile=function(t){
@@ -354,15 +357,17 @@ else msg.textContent='ما معاكش لعب، اسحب من البنك 👈'};
 window.hostDrawRequest=function(uid){
 if(!bone.length)return;
 let t=bone.pop();boneN=bone.length;
+if(window.saveBone)window.saveBone(bone);
 if(window.giveTile)window.giveTile(uid,t);
 lastHash='';draw()};
+window.setBone=function(tiles){if(tiles&&tiles.length)bone=tiles};
 function autoPlayMe(){
 if(over||turn!=0)return;
 pending=null;
 if(!hands[0].some(canPlay)&&boneN){
 if(online&&mySeat==1){autoDrawing=true;drawTile();return}
 while(!hands[0].some(canPlay)&&bone.length){sndDraw();hands[0].push(bone.pop())}
-boneN=bone.length}
+boneN=bone.length;if(window.saveBone)window.saveBone(bone)}
 autoDrawing=false;
 let i=hands[0].findIndex(canPlay);
 if(i<0){passes++;draw();nextTurn();return}
@@ -493,7 +498,7 @@ draw();applying=false;
 if(over&&!endDone&&!empty&&chain.length)checkEnd();
 if(!over&&turn==0)startTimer();else stopTimer()};
 window.setMyHand=function(tiles){
-if(!tiles)return;
+if(!tiles||JSON.stringify(tiles)==JSON.stringify(hands[0]))return;
 hands[0]=tiles;draw();
 if(!over&&turn==0)startTimer()};
 window.setOnlineInfo=function(seat,count,oppName,oUid,mUid){
@@ -545,6 +550,7 @@ set(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),myHand);
 if(oUid)set(ref(db,'rooms/'+room+'/hands/'+oUid+'/tiles'),oppHand);
 set(ref(db,'rooms/'+room+'/bone'),boneTiles);
 set(ref(db,'rooms/'+room+'/state/reveal'),null)};
+window.saveBone=function(boneTiles){if(myUid&&isHost)set(ref(db,'rooms/'+room+'/bone'),boneTiles)};
 window.requestDraw=function(){if(myUid)set(ref(db,'rooms/'+room+'/drawReq/'+myUid),Date.now())};
 window.giveTile=function(uid,tile){
 set(ref(db,'rooms/'+room+'/hands/'+uid+'/inbox'),{tile:tile,time:Date.now()});
@@ -580,14 +586,13 @@ Object.keys(players).forEach(uid=>{if(uid!=myUid)oppName=players[uid].name});
 pushInfo()});
 onValue(ref(db,'rooms/'+room+'/mutes'),s=>{mutes=s.val()||{};pushInfo()});
 onValue(ref(db,'rooms/'+room+'/locks'),s=>{locks=s.val()||{};pushInfo()});
-onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),s=>{
-let v=s.val();
-if(v&&window.__dealTime&&Date.now()-window.__dealTime<3000)window.setMyHand(v)});
+onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),s=>{window.setMyHand(s.val())});
 onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/inbox'),s=>{
 let v=s.val();
 if(v&&v.tile&&Date.now()-v.time<15000){
 set(ref(db,'rooms/'+room+'/hands/'+myUid+'/inbox'),null);
 window.gotTile(v.tile)}});
+if(isHost)onValue(ref(db,'rooms/'+room+'/bone'),s=>{window.setBone(s.val())});
 onValue(ref(db,'rooms/'+room+'/drawReq'),s=>{
 let v=s.val()||{};
 Object.keys(v).forEach(uid=>{if(uid!=myUid&&isHost)window.hostDrawRequest(uid)})});

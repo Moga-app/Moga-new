@@ -573,3 +573,9 @@ musicBox.style.bottom='auto';
 musicBox.style.top='42%';
 musicBox.style.alignItems='flex-start';
 </script>
+<script>
+document.querySelectorAll('button').forEach(b=>{
+if(['💿','⏸️','🎵'].includes(b.textContent.trim()))b.remove()});
+let d=document.getElementById('discBtn');
+if(d)d.parentElement.remove();
+</script>

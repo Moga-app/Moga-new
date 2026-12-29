@@ -1,34 +1,34 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دومينو</title>
 <style>
-*{box-sizing:border-box;font-family:Tahoma}body{zoom:.82;margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:10px 10px 110px;text-align:center}
-body.four{padding:4px 4px 110px}
-#seats{display:flex;justify-content:center;gap:6px;background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px 4px;margin-bottom:6px}
-.seat{cursor:pointer;text-align:center;width:40px}
-.seat .avatar{width:36px;height:36px;font-size:19px;filter:none;opacity:1;overflow:hidden}
+*{box-sizing:border-box;font-family:Tahoma}
+html,body{height:100dvh;overflow:hidden}
+body{margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:6px 6px 58px;text-align:center;display:flex;flex-direction:column}
+#seats{display:flex;justify-content:center;gap:5px;background:#0007;border:2px solid #d4a017;border-radius:14px;padding:4px;margin-bottom:4px}
+.seat{cursor:pointer;text-align:center;width:38px}
+.seat .avatar{width:32px;height:32px;font-size:17px;filter:none;opacity:1;overflow:hidden}
 .seat .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .seat.master .avatar{border:4px solid #ffeb00;box-shadow:0 0 16px #ffeb00}
-.seat .mic{font-size:14px;line-height:1}
-.seat .sname{font-size:10px;color:#ffe29a;white-space:nowrap;overflow:hidden}
+.seat .mic{font-size:12px;line-height:1}
+.seat .sname{font-size:9px;color:#ffe29a;white-space:nowrap;overflow:hidden}
 .seat.master .sname{color:#ffeb00;font-weight:bold;letter-spacing:1px}
 .seat.empty .avatar{filter:grayscale(1);opacity:.4}
 .seat.locked .avatar{filter:grayscale(1);opacity:.7;border-color:#b91c1c}
 .seat.muted .mic{color:#f87171}
-#seatMenu{display:none;background:#000a;border:2px solid #f6c945;border-radius:14px;padding:6px;margin-bottom:6px}
-#seatMenu button{padding:8px 14px;font-size:14px}
-#topRow{display:flex;gap:6px;margin-bottom:6px;align-items:stretch}
-#below{flex:0 0 33%;background:#0007;border:2px solid #d4a017;border-radius:16px;padding:6px;font-size:12px;color:#ffe29a;overflow-x:auto;white-space:nowrap;display:flex;align-items:center}
+#seatMenu{display:none;background:#000a;border:2px solid #f6c945;border-radius:14px;padding:6px;margin-bottom:4px}
+#seatMenu button{padding:7px 12px;font-size:13px}
+#topRow{display:flex;gap:5px;margin-bottom:4px;align-items:stretch}
+#below{flex:0 0 33%;background:#0007;border:2px solid #d4a017;border-radius:14px;padding:4px;font-size:11px;color:#ffe29a;overflow-x:auto;white-space:nowrap;display:flex;align-items:center}
 #below .person{display:inline-block;margin:2px 4px}
-#below .avatar{width:26px;height:26px;font-size:14px;filter:none;opacity:1;overflow:hidden}
+#below .avatar{width:24px;height:24px;font-size:13px;filter:none;opacity:1;overflow:hidden}
 #below .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-#adminBtns{display:none;flex:1;gap:6px}
-#adminBtns button{flex:1;margin:0;padding:6px 4px;font-size:13px;border-radius:16px}
+#adminBtns{display:none;flex:1;gap:5px}
+#adminBtns button{flex:1;margin:0;padding:5px 3px;font-size:12px;border-radius:14px}
 #endBtn{background:linear-gradient(#fca5a5,#b91c1c);color:#fff}
-#wrap{display:flex;gap:6px;direction:ltr;align-items:stretch}
-body.four #wrap{gap:3px}
-#bank{width:46px;background:radial-gradient(circle at 50% 30%,#14532d,#052e16);border:3px solid #d4a017;border-radius:18px;padding:8px 4px;cursor:pointer;color:#ffe29a;font-weight:bold}
+#wrap{display:flex;gap:5px;direction:ltr;align-items:stretch;flex:1;min-height:0}
+#bank{width:40px;background:radial-gradient(circle at 50% 30%,#14532d,#052e16);border:3px solid #d4a017;border-radius:16px;padding:6px 3px;cursor:pointer;color:#ffe29a;font-weight:bold;overflow:hidden}
 #bank .back{display:block;margin:3px auto}
-#board{flex:1;position:relative;background:radial-gradient(ellipse at center,#1a7a3c,#0b3d20 75%);border:3px solid #d4a017;border-radius:18px;min-height:42dvh;direction:ltr;box-shadow:inset 0 0 40px #000a;overflow:hidden}
-#snake{position:absolute;left:50%;margin-left:-182px;top:8px;width:364px;height:286px;transform-origin:top center}
+#board{flex:1;position:relative;background:radial-gradient(ellipse at center,#1a7a3c,#0b3d20 75%);border:3px solid #d4a017;border-radius:16px;direction:ltr;box-shadow:inset 0 0 40px #000a;overflow:hidden;min-height:0}
+#snake{position:absolute;left:50%;margin-left:-182px;top:4px;width:364px;height:286px;transform-origin:top center}
 .tile{background:#fffdf5;border-radius:7px;border:2px solid #8a6d2f;cursor:pointer;position:absolute;overflow:hidden}
 .hTile{display:flex}.vTile{display:flex;flex-direction:column}
 .half{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));padding:2px;position:relative;z-index:2}
@@ -39,41 +39,41 @@ body.four #wrap{gap:3px}
 .pin{position:absolute;top:50%;left:50%;width:7px;height:7px;background:#b8860b;border-radius:50%;transform:translate(-50%,-50%);z-index:1}
 .ghost{opacity:.6;border:3px dashed #f6c945;animation:glow .7s infinite alternate;z-index:3}
 @keyframes glow{from{box-shadow:0 0 4px #f6c945}to{box-shadow:0 0 22px #f6c945}}
-#hand,#topHand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0;min-height:50px}
-body.four #topHand{min-height:38px;margin:4px 0;gap:4px}
-body.four #topHand .back{width:22px;height:36px}
-#hand .tile,#topHand .tile{position:relative;width:40px;height:80px;display:flex;flex-direction:column}
-#topHand .tile{width:32px;height:64px;cursor:default}
+#hand{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center;margin:4px 0;overflow-x:auto;padding:6px 2px 2px}
+#topHand{display:flex;gap:4px;flex-wrap:nowrap;justify-content:center;margin:2px 0;overflow-x:auto}
+#hand .tile{position:relative;width:36px;height:72px;flex:0 0 auto;display:flex;flex-direction:column}
+#topHand .tile{position:relative;width:28px;height:56px;flex:0 0 auto;display:flex;flex-direction:column;cursor:default}
+#topHand .back{width:22px;height:36px}
 #hand .half:first-child,#topHand .half:first-child{border-bottom:2px solid #555}
-#hand .dot{width:9px;height:9px}
-#hand .c1 .dot{width:11px;height:11px}
-#hand .ok{box-shadow:0 0 18px #f6c945;transform:translateY(-6px)}
-#hand .sel{outline:4px solid #22c55e;transform:translateY(-10px)}
+#hand .dot{width:8px;height:8px}
+#hand .c1 .dot{width:10px;height:10px}
+#hand .ok{box-shadow:0 0 18px #f6c945;transform:translateY(-5px)}
+#hand .sel{outline:4px solid #22c55e;transform:translateY(-8px)}
 #hand .no{opacity:.65}
-.side{width:42px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.side .back{width:22px;height:34px;margin:-7px 0;display:block}
-.side .tile{position:relative;width:26px;height:48px;display:flex;flex-direction:column;cursor:default;margin:-11px 0}
+.side{width:38px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.side .back{width:20px;height:32px;margin:-7px 0;display:block}
+.side .tile{position:relative;width:24px;height:44px;display:flex;flex-direction:column;cursor:default;margin:-11px 0}
 .side .half:first-child{border-bottom:2px solid #555}
-.sideLabel{font-size:13px;font-weight:bold;color:#ffe29a}
-.side .score{display:inline-block;padding:3px 13px;margin-top:2px;font-size:16px;min-width:40px;text-align:center}
-button{background:linear-gradient(#ffe29a,#d4a017);border:0;padding:12px 20px;border-radius:25px;font-weight:bold;font-size:16px;cursor:pointer;margin:4px}
-#msg{font-size:19px;min-height:26px;color:#ffe29a;font-weight:bold;margin:6px}
-.back{width:26px;height:42px;background:linear-gradient(145deg,#a8431f,#7c2d12);border:2px solid #f6c945;border-radius:7px;display:inline-block;margin:2px}
-p{margin:5px}
-.score{background:#0006;border:2px solid #f6c945;border-radius:20px;padding:3px 14px;font-weight:bold;color:#ffe29a}
+.sideLabel{font-size:12px;font-weight:bold;color:#ffe29a}
+.side .score{display:inline-block;padding:2px 10px;margin-top:2px;font-size:14px;min-width:36px;text-align:center}
+button{background:linear-gradient(#ffe29a,#d4a017);border:0;padding:9px 16px;border-radius:25px;font-weight:bold;font-size:15px;cursor:pointer;margin:3px}
+#msg{font-size:16px;min-height:21px;color:#ffe29a;font-weight:bold;margin:3px}
+.back{width:24px;height:38px;background:linear-gradient(145deg,#a8431f,#7c2d12);border:2px solid #f6c945;border-radius:7px;display:inline-block;margin:2px;flex:0 0 auto}
+p{margin:2px}
+.score{background:#0006;border:2px solid #f6c945;border-radius:20px;padding:2px 12px;font-weight:bold;color:#ffe29a}
 #timerWrap{height:0;position:relative}
-#timer{position:absolute;left:6px;top:-4px;z-index:5;font-size:20px;font-weight:bold;color:#fff;background:#b91c1c;border:2px solid #fff;border-radius:50%;width:44px;height:44px;line-height:42px;visibility:hidden}
-#soundBtn,#gameBtn{padding:8px 14px;font-size:18px}
-.avatar{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef3c7,#d4a017);border:3px solid #8a6d2f;font-size:22px;vertical-align:middle;filter:grayscale(1);opacity:.45;transition:all .3s}
+#timer{position:absolute;left:4px;top:-2px;z-index:5;font-size:17px;font-weight:bold;color:#fff;background:#b91c1c;border:2px solid #fff;border-radius:50%;width:38px;height:38px;line-height:36px;visibility:hidden}
+#soundBtn,#gameBtn{padding:5px 11px;font-size:15px}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef3c7,#d4a017);border:3px solid #8a6d2f;font-size:19px;vertical-align:middle;filter:grayscale(1);opacity:.45;transition:all .3s}
 .avatar.on{filter:none;opacity:1;border-color:#f6c945;box-shadow:0 0 18px #f6c945;transform:scale(1.15)}
-.side .avatar{width:34px;height:34px;font-size:18px}
-#roomBtn{position:fixed;bottom:14px;left:14px;z-index:9999;margin:0;padding:6px 12px;font-size:13px;box-shadow:0 0 14px #d4a017}
-#homeBtn{position:fixed;bottom:10px;right:14px;z-index:9999;width:44px;height:44px;border-radius:50%;margin:0;padding:0;font-size:22px;background:radial-gradient(circle,#fff0b3,#d4a017);box-shadow:0 0 14px #d4a017}
-#onlineDot{position:fixed;bottom:52px;left:14px;z-index:9999;background:#000a;color:#fff;padding:3px 9px;border-radius:20px;font-size:11px}
+.side .avatar{width:30px;height:30px;font-size:16px}
+#roomBtn{position:fixed;bottom:10px;left:10px;z-index:9999;margin:0;padding:5px 10px;font-size:12px;box-shadow:0 0 14px #d4a017}
+#homeBtn{position:fixed;bottom:8px;right:10px;z-index:9999;width:40px;height:40px;border-radius:50%;margin:0;padding:0;font-size:20px;background:radial-gradient(circle,#fff0b3,#d4a017);box-shadow:0 0 14px #d4a017}
+#onlineDot{position:fixed;bottom:44px;left:10px;z-index:9999;background:#000a;color:#fff;padding:2px 8px;border-radius:20px;font-size:10px}
 .modal{display:none;position:fixed;inset:0;background:#000c;z-index:99999;align-items:center;justify-content:center}
-.modalBox{background:radial-gradient(circle at 50% 0,#166534,#052e16);border:3px solid #f6c945;border-radius:22px;padding:22px;width:86%;max-width:340px;box-shadow:0 0 30px #d4a017}
+.modalBox{background:radial-gradient(circle at 50% 0,#166534,#052e16);border:3px solid #f6c945;border-radius:22px;padding:20px;width:86%;max-width:340px;box-shadow:0 0 30px #d4a017}
 .modalBox h3{margin:4px;color:#ffe29a}
-.modalBox input{width:100%;padding:12px;font-size:20px;text-align:center;border-radius:14px;border:2px solid #d4a017;background:#0008;color:#fff;letter-spacing:4px}
+.modalBox input{width:100%;padding:12px;font-size:24px;text-align:center;border-radius:14px;border:2px solid #d4a017;background:#0008;color:#fff;letter-spacing:10px}
 </style></head><body>
 <button id="roomBtn" onclick="copyRoom()">روم 1000 👥 1 📋</button>
 <button id="homeBtn" onclick="location.href='index.html'">🏠</button>
@@ -107,8 +107,8 @@ p{margin:5px}
 <button id="mainBtn" onclick="mainAction()" style="display:none">بداية الدور ▶️</button>
 <div class="modal" id="passModal"><div class="modalBox">
 <h3 id="passTitle">قفل الروم 🔒</h3>
-<p id="passText">اكتب الرقم السري، أو سيبه فاضي عشان تفتح الروم</p>
-<input id="passInput" type="tel" inputmode="numeric" placeholder="••••">
+<p id="passText">اكتب 4 أرقام، أو سيبها فاضية عشان تفتح الروم</p>
+<input id="passInput" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)">
 <div><button onclick="passSubmit()">تأكيد ✅</button><button onclick="passCancel()">إلغاء</button></div>
 </div></div>
 <div class="modal" id="inviteModal"><div class="modalBox">
@@ -160,12 +160,13 @@ passModal.style.display='none';
 if(passCallback)passCallback(null)}
 function lockRoom(){
 if(!isAdmin())return;
-showPass('قفل الروم 🔒','اكتب الرقم السري، أو سيبه فاضي عشان تفتح الروم',p=>{
+showPass('قفل الروم 🔒','اكتب 4 أرقام، أو سيبها فاضية عشان تفتح الروم',p=>{
 if(p===null)return;
+if(p&&p.length!=4){msg.textContent='الرقم السري لازم 4 أرقام بالظبط 🔢';return}
 if(window.setRoomPass)window.setRoomPass(p);
 lockBtn.textContent=p?'الروم مقفولة 🔐':'قفل الروم 🔒'})}
 window.askPass=function(cb){
-showPass('الروم مقفولة 🔐','اكتب الرقم السري عشان تدخل',cb)};
+showPass('الروم مقفولة 🔐','اكتب الرقم السري 4 أرقام عشان تدخل',cb)};
 let inviteSeat=null;
 window.micInvite=function(seat){
 inviteSeat=seat;inviteModal.style.display='flex';beep(880,.2,'triangle',.8)};
@@ -248,7 +249,6 @@ return{v:end.dir==1?[conn,out]:[out,conn],left:cx-26,top:cy-13,w:52,h:26,cls:'hT
 function setMode(m){
 if(online&&mySeat==1){msg.textContent='استنى صاحب الروم يبدأ 👥';return}
 mode=m;N=m=='2'?2:4;scores=[0,0,0,0];teamScores=[0,0];lastWinner=null;
-document.body.className=N==4?'four':'';
 modeBtns.style.display='none';startRound()}
 function mainAction(){
 if(online&&mySeat==1){msg.textContent='استنى صاحب الروم يبدأ 👥';return}
@@ -286,9 +286,8 @@ let outL=t[0]==e[0]?t[1]:t[0],outR=t[0]==e[1]?t[1]:t[0];
 html+=tileDiv(compute(leftEnd,e[0],outL,true),'L');
 html+=tileDiv(compute(rightEnd,e[1],outR,false),'R')}
 snake.innerHTML=html;
-let scale=(board.clientWidth-(N==4?6:14))/364;
+let scale=Math.min((board.clientWidth-8)/364,(board.clientHeight-8)/286);
 snake.style.transform=`scale(${scale})`;
-board.style.height=(286*scale+20)+'px';
 bank.style.display=N==2?'block':'none';
 bankPile.innerHTML=bone.slice(0,5).map(()=>'<span class="back"></span>').join('');
 boneCount.textContent=bone.length;
@@ -435,7 +434,6 @@ hands=h;scores=sc;bone=s.bone||[];chain=s.chain||[];placed=s.placed||[];
 leftEnd=s.leftEnd||null;rightEnd=s.rightEnd||null;
 turn=((s.turn||0)-mySeat+2)%2;passes=s.passes||0;over=!!s.over;
 state=s.state||'playing';reveal=!!s.reveal;pending=null;mode='2';N=2;
-document.body.className='';
 lastWinner=s.lastWinner===null||s.lastWinner===undefined?null:(s.lastWinner-mySeat+2)%2;
 let empty=!hands[0].length&&!hands[1].length&&!chain.length;
 modeBtns.style.display=empty&&mySeat==0?'block':'none';
@@ -456,6 +454,7 @@ if(over&&online&&hands[0].length)mainBtn.style.display=mySeat==0?'inline-block':
 if(online&&mySeat==1&&state=='wait'&&!hands[0].length)msg.textContent='استنى صاحب الروم يبدأ 👥'};
 renderSeats();
 draw();
+window.addEventListener('resize',draw);
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";

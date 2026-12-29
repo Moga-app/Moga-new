@@ -1,4 +1,4 @@
-<!-- v33 -->
+<!-- v34 -->
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>دومينو</title>
 <style>
 *{box-sizing:border-box;font-family:Tahoma;-webkit-tap-highlight-color:transparent}
@@ -120,17 +120,18 @@ p{margin:1px;flex:0 0 auto}
 <div><button onclick="inviteAnswer(true)">قبول ✅</button><button onclick="inviteAnswer(false)">رفض ❌</button></div>
 </div></div>
 <script>
-let hands=[[],[]],bone=[],boneN=14,chain=[],placed=[],leftEnd=null,rightEnd=null,turn=0,passes=0,over=true,pending=null;
+let hands=[[],[]],bone=[],chain=[],placed=[],leftEnd=null,rightEnd=null,turn=0,passes=0,over=true,pending=null;
 let mode='2',N=2,scores=[0,0,0,0],teamScores=[0,0],lastWinner=null;
 let reveal=false,state='wait',timeLeft=30,timerInt=null;
 let timerSound=true,gameSound=true,audioCtx=null;
 let mySeat=0,online=false,applying=false,lastHash='',playerCount=1,forceSync=false;
-let oppUid=null,myUid2=null,waitingDraw=false,autoDrawing=false,endPending=false,endDone=false,revealData={};
 let roomCode='1000';
 let urlParams=new URLSearchParams(location.search);
 let iAmHostPage=!urlParams.get('room')||urlParams.get('host')=='1';
 window.__host=iAmHostPage;
 history.replaceState(null,'','?room=1000'+(iAmHostPage?'&host=1':''));
+const enc=h=>(h||[]).map(t=>(+t[0])+'-'+(+t[1]));
+const dec=a=>(Array.isArray(a)?a:Object.values(a||{})).map(x=>typeof x=='string'?x.split('-').map(Number):Object.values(x).map(Number));
 async function copyRoom(){
 let u=location.origin+location.pathname+'?room=1000';
 if(navigator.share){try{await navigator.share({title:'دومينو',text:'ادخل الروم والعب معايا',url:u});return}catch(e){if(e.name=='AbortError')return}}
@@ -146,9 +147,9 @@ function updateRoomBtn(){roomBtn.textContent='روم '+roomCode+' 👥 '+playerC
 updateRoomBtn();
 function endGame(){
 if(!isAdmin())return;
-hands=[[],[]];bone=[];boneN=0;chain=[];placed=[];leftEnd=null;rightEnd=null;
+hands=[[],[]];bone=[];chain=[];placed=[];leftEnd=null;rightEnd=null;
 over=true;reveal=false;state='wait';pending=null;passes=0;stopTimer();
-scores=[0,0,0,0];teamScores=[0,0];lastWinner=null;endPending=false;endDone=false;revealData={};
+scores=[0,0,0,0];teamScores=[0,0];lastWinner=null;
 msg.textContent='الجيم انتهى 🛑';
 mainBtn.style.display='none';modeBtns.style.display='block';
 forceSync=true;draw();forceSync=false}
@@ -262,12 +263,9 @@ if(state=='gameover'){scores=[0,0,0,0];teamScores=[0,0];lastWinner=null}startRou
 function startRound(){
 let all=[];for(let i=0;i<=6;i++)for(let j=i;j<=6;j++)all.push([i,j]);
 shuffle(all);hands=[];for(let p=0;p<N;p++)hands.push(all.slice(p*7,p*7+7));
-bone=all.slice(N*7);boneN=bone.length;chain=[];placed=[];passes=0;over=false;pending=null;reveal=false;state='playing';msg.textContent='';
-endPending=false;endDone=false;revealData={};
+bone=all.slice(N*7);chain=[];placed=[];passes=0;over=false;pending=null;reveal=false;state='playing';msg.textContent='';
 mainBtn.style.display='none';modeBtns.style.display='none';
-if(lastWinner!==null){turn=lastWinner;
-if(online&&N==2&&window.dealHands)window.dealHands(hands[0],hands[1],bone,oppUid);
-draw();
+if(lastWinner!==null){turn=lastWinner;draw();
 if(turn!=0){if(online)msg.textContent='دور اللي قدامك 👥';else setTimeout(()=>compPlay(turn),1100)}else startTimer();return}
 let best=null,who=0;
 hands.forEach((h,p)=>h.forEach(t=>{if(t[0]==t[1]&&(!best||t[0]>best[0])){best=t;who=p}}));
@@ -275,7 +273,6 @@ if(best){chain=[best];hands[who].splice(hands[who].indexOf(best),1);
 placed.push({v:best,left:169,top:rowY(2)-26,w:26,h:52,cls:'vTile'});
 leftEnd={x:169,seg:2,dir:-1};rightEnd={x:195,seg:2,dir:1};turn=(who+1)%N}
 else turn=0;
-if(online&&N==2&&window.dealHands)window.dealHands(hands[0],hands[1],bone,oppUid);
 draw();
 if(turn!=0){if(online)msg.textContent='دور اللي قدامك 👥';else setTimeout(()=>compPlay(turn),1100)}else startTimer()}
 function ends(){return chain.length?[+chain[0][0],+chain[chain.length-1][1]]:[null,null]}
@@ -299,8 +296,8 @@ snake.innerHTML=html;
 let scale=Math.min((board.clientWidth-8)/364,(board.clientHeight-8)/286);
 snake.style.transform=`scale(${scale})`;
 bank.style.display=N==2?'block':'none';
-bankPile.innerHTML=Array(Math.min(5,boneN)).fill('<span class="back"></span>').join('');
-boneCount.textContent=boneN;
+bankPile.innerHTML=Array(Math.min(5,bone.length)).fill('<span class="back"></span>').join('');
+boneCount.textContent=bone.length;
 let topP=N==2?1:2;
 topHand.innerHTML=reveal?faceTiles(hands[topP]):backTiles(hands[topP]);
 topCount.textContent='('+hands[topP].length+')';
@@ -341,35 +338,14 @@ if(canL&&canR&&e[0]!=e[1]){pending=pending===i?null:i;draw();return}
 place(0,i,canL&&!canR?'L':'R');afterMove(0)}
 function putMe(side){let i=pending;pending=null;place(0,i,side);afterMove(0)}
 function drawTile(){
-if(over||turn!=0||!boneN||hands[0].some(canPlay)||waitingDraw)return;
-if(online&&mySeat==1){waitingDraw=true;msg.textContent='بيسحب من البنك…';if(window.requestDraw)window.requestDraw();return}
-if(!bone.length)return;
-sndDraw();hands[0].push(bone.pop());boneN=bone.length;
-if(window.saveBone)window.saveBone(bone);
-draw();
+if(over||turn!=0||!bone.length||hands[0].some(canPlay))return;
+sndDraw();hands[0].push(bone.pop());draw();
 if(hands[0].some(canPlay))startTimer();
-else if(!boneN){passes++;msg.textContent='ما معاكش لعب، الدور عدى ⏭️';setTimeout(nextTurn,900)}}
-window.gotTile=function(t){
-waitingDraw=false;sndDraw();hands[0].push([+t[0],+t[1]]);boneN=Math.max(0,boneN-1);draw();
-if(autoDrawing){autoPlayMe();return}
-if(hands[0].some(canPlay))startTimer();
-else if(!boneN){passes++;msg.textContent='ما معاكش لعب، الدور عدى ⏭️';setTimeout(nextTurn,900)}
-else msg.textContent='ما معاكش لعب، اسحب من البنك 👈'};
-window.hostDrawRequest=function(uid){
-if(!bone.length)return;
-let t=bone.pop();boneN=bone.length;
-if(window.saveBone)window.saveBone(bone);
-if(window.giveTile)window.giveTile(uid,t);
-lastHash='';draw()};
-window.setBone=function(tiles){if(tiles&&tiles.length)bone=tiles};
+else if(!bone.length){passes++;msg.textContent='ما معاكش لعب، الدور عدى ⏭️';setTimeout(nextTurn,900)}}
 function autoPlayMe(){
 if(over||turn!=0)return;
 pending=null;
-if(!hands[0].some(canPlay)&&boneN){
-if(online&&mySeat==1){autoDrawing=true;drawTile();return}
 while(!hands[0].some(canPlay)&&bone.length){sndDraw();hands[0].push(bone.pop())}
-boneN=bone.length;if(window.saveBone)window.saveBone(bone)}
-autoDrawing=false;
 let i=hands[0].findIndex(canPlay);
 if(i<0){passes++;draw();nextTurn();return}
 let e=ends(),t=hands[0][i];
@@ -378,7 +354,7 @@ afterMove(0)}
 function startTimer(){
 stopTimer();
 if(!hands[0].some(canPlay)){
-if(boneN){msg.textContent='ما معاكش لعب، اسحب من البنك 👈';return}
+if(bone.length){msg.textContent='ما معاكش لعب، اسحب من البنك 👈';return}
 msg.textContent='ما معاكش لعب، الدور عدى ⏭️';
 passes++;setTimeout(()=>{if(!over&&turn==0)nextTurn()},900);return}
 msg.textContent='';
@@ -391,7 +367,6 @@ function compPlay(p){
 if(online||over||turn!=p)return;
 let i=hands[p].findIndex(canPlay);
 while(i<0&&bone.length){sndDraw();hands[p].push(bone.pop());i=hands[p].findIndex(canPlay)}
-boneN=bone.length;
 if(i<0){passes++;draw();nextTurn();return}
 if(!chain.length){
 i=0;hands[p].forEach((t,j)=>{if(t[0]+t[1]>hands[p][i][0]+hands[p][i][1])i=j});
@@ -409,7 +384,7 @@ passes=0;stopTimer();draw();
 turn=p;nextTurn()}
 function pips(h){return h.reduce((s,t)=>s+(+t[0])+(+t[1]),0)}
 function endRound(winner,points,text){
-over=true;reveal=true;stopTimer();lastWinner=winner;endDone=true;
+over=true;reveal=true;stopTimer();lastWinner=winner;
 if(mode=='team'){if(winner!==null)teamScores[winner%2==0?0:1]+=points}
 else if(winner!==null)scores[winner]+=points;
 let gameWinner=null;
@@ -424,17 +399,6 @@ mainBtn.textContent='جيم جديد 🔄';modeBtns.style.display=online&&mySeat
 else{state='wait';msg.textContent=online?'🎉 الدور خلص، النقط اتحسبت '+scores[0]+' - '+scores[1]:text;mainBtn.textContent='بداية الدور اللي بعده ▶️'}
 mainBtn.style.display=online&&mySeat==1?'none':'inline-block';draw()}
 function checkEnd(){
-let ended=false;
-for(let p=0;p<N;p++)if(hands[p].length==0)ended=true;
-if(passes>=N)ended=true;
-if(!ended)return false;
-if(online&&N==2&&!endDone){
-if(!endPending){
-endPending=true;over=true;stopTimer();
-msg.textContent='الدور خلص، بنحسب النقط…';
-if(window.publishReveal)window.publishReveal(hands[0]);
-draw()}
-return true}
 for(let p=0;p<N;p++)if(hands[p].length==0){
 let pts=0;
 if(mode=='team'){let opp=p%2==0?[1,3]:[0,2];pts=pips(hands[opp[0]])+pips(hands[opp[1]])}
@@ -456,19 +420,10 @@ pts-=pips(hands[w]);
 endRound(w,pts,'🎉 قفلت، '+(w==0?'أنت كسبت':NAMES[w]+' كسب')+' وخد '+pts+' نقطة');
 return true}
 return false}
-window.applyReveal=function(obj){
-revealData=obj||{};
-if(!endPending||endDone)return;
-let opp=revealData[oppUid];
-if(!opp)return;
-hands[1]=opp;reveal=true;
-let saveOnline=online;online=false;endPending=false;
-checkEnd();
-online=saveOnline};
 function canonState(){
-let counts=[0,0],cs=[0,0];
-for(let i=0;i<2;i++){counts[(mySeat+i)%2]=hands[i].length;cs[(mySeat+i)%2]=scores[i]}
-return{counts:counts,boneN:boneN,chain:chain.map(t=>(+t[0])+'-'+(+t[1])),placed:placed,leftEnd:leftEnd,rightEnd:rightEnd,
+let hs=[[],[]],cs=[0,0];
+for(let i=0;i<2;i++){hs[(mySeat+i)%2]=enc(hands[i]);cs[(mySeat+i)%2]=scores[i]}
+return{hands:hs,bone:enc(bone),chain:enc(chain),placed:placed,leftEnd:leftEnd,rightEnd:rightEnd,
 turn:(mySeat+turn)%2,passes:passes,over:over,scores:cs,state:state,reveal:reveal,
 lastWinner:lastWinner===null?null:(mySeat+lastWinner)%2,msg:msg.textContent}}
 function syncState(){
@@ -476,40 +431,31 @@ if(applying||N!=2||!window.sendState)return;
 if(!forceSync&&!hands[0].length&&!hands[1].length&&!chain.length)return;
 let s=canonState(),h=JSON.stringify(s);
 if(h==lastHash)return;
-lastHash=h;window.sendState(s,hands[0])}
+lastHash=h;window.sendState(s)}
 window.applyRemote=function(s){
-if(!s||!s.counts)return;
+if(!s||!s.hands)return;
 applying=true;
-let sc=[0,0,0,0];
-for(let i=0;i<2;i++)sc[i]=(s.scores||[])[(mySeat+i)%2]||0;
-scores=sc;boneN=s.boneN||0;
-chain=(Array.isArray(s.chain)?s.chain:Object.values(s.chain||{})).map(t=>typeof t=='string'?t.split('-').map(Number):Object.values(t).map(Number));
+let hs=Array.isArray(s.hands)?s.hands:Object.values(s.hands);
+hands=[dec(hs[mySeat]),dec(hs[(mySeat+1)%2])];
+bone=dec(s.bone);chain=dec(s.chain);
 placed=Array.isArray(s.placed)?s.placed:Object.values(s.placed||{});
 placed.forEach(p=>{p.v=(Array.isArray(p.v)?p.v:Object.values(p.v||{})).map(Number)});
 leftEnd=s.leftEnd||null;rightEnd=s.rightEnd||null;
 turn=((s.turn||0)-mySeat+2)%2;passes=s.passes||0;over=!!s.over;
-state=s.state||'playing';reveal=!!s.reveal;pending=null;mode='2';N=2;
-let oppCount=s.counts[(mySeat+1)%2]||0;
-if(!reveal)hands[1]=Array(oppCount).fill([0,0]);
+let sc=[0,0,0,0];
+for(let i=0;i<2;i++)sc[i]=(s.scores||[])[(mySeat+i)%2]||0;
+scores=sc;state=s.state||'playing';reveal=!!s.reveal;pending=null;mode='2';N=2;
 lastWinner=s.lastWinner===null||s.lastWinner===undefined?null:(s.lastWinner-mySeat+2)%2;
-let empty=!hands[0].length&&!oppCount&&!chain.length;
+let empty=!hands[0].length&&!hands[1].length&&!chain.length;
 modeBtns.style.display=empty&&mySeat==0?'block':'none';
 mainBtn.style.display=over&&!empty&&mySeat==0?'inline-block':'none';
 mainBtn.textContent=state=='gameover'?'جيم جديد 🔄':'بداية الدور اللي بعده ▶️';
 msg.textContent=empty?'الجيم انتهى 🛑':over?(s.msg||''):turn==0?'دورك 👑':'دور اللي قدامك 👥';
 lastHash=JSON.stringify(canonState());
 draw();applying=false;
-if(over&&!endDone&&!empty&&chain.length)checkEnd();
 if(!over&&turn==0)startTimer();else stopTimer()};
-window.setMyHand=function(tiles){
-if(!tiles)return;
-tiles=tiles.map(t=>[+t[0],+t[1]]);
-if(JSON.stringify(tiles)==JSON.stringify(hands[0]))return;
-hands[0]=tiles;draw();
-if(!over&&turn==0)startTimer()};
-window.setOnlineInfo=function(seat,count,oppName,oUid,mUid){
+window.setOnlineInfo=function(seat,count,oppName){
 mySeat=seat;playerCount=count;online=count>=2||seat==1;
-oppUid=oUid||oppUid;myUid2=mUid||myUid2;
 updateRoomBtn();
 adminBtns.style.display=isAdmin()?'flex':'none';
 below.style.flex=isAdmin()?'0 0 33%':'1';
@@ -532,14 +478,10 @@ const auth=getAuth(app),db=getDatabase(app);
 const params=new URLSearchParams(location.search);
 const room='1000';
 const isHost=window.__host||params.get('host')=='1';
-let myUid=null,hostUid=null,count=1,oppName=null,oppUid=null,players={},mutes={},locks={};
-const enc=h=>(h||[]).map(t=>(+t[0])+'-'+(+t[1]));
-const dec=a=>(Array.isArray(a)?a:Object.values(a||{})).map(x=>typeof x=='string'?x.split('-').map(Number):Object.values(x).map(Number));
+let myUid=null,hostUid=null,count=1,oppName=null,players={},mutes={},locks={};
 function pushInfo(){
 if(!myUid)return;
-oppUid=null;
-Object.keys(players).forEach(uid=>{if(uid!=myUid)oppUid=uid});
-window.setOnlineInfo(hostUid==myUid||(isHost&&!hostUid)?0:1,count,oppName,oppUid,myUid);
+window.setOnlineInfo(hostUid==myUid||(isHost&&!hostUid)?0:1,count,oppName);
 let seatsArr=[null,null,null,null,null,null,null,null],belowArr=[];
 Object.keys(players).forEach(uid=>{
 let p=players[uid];
@@ -548,23 +490,9 @@ if(uid==hostUid)seatsArr[0]=person;
 else if(p.seat>=1&&p.seat<8&&!seatsArr[p.seat])seatsArr[p.seat]=person;
 else belowArr.push(person)});
 window.setPlayers(seatsArr,belowArr,locks)}
-window.sendState=function(s,myHand){
+window.sendState=function(s){
 if(!myUid)return;
-set(ref(db,'rooms/'+room+'/state'),{...s,by:myUid,time:Date.now()});
-set(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),enc(myHand))};
-window.dealHands=function(myHand,oppHand,boneTiles,oUid){
-if(!myUid)return;
-set(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),enc(myHand));
-if(oUid)set(ref(db,'rooms/'+room+'/hands/'+oUid+'/tiles'),enc(oppHand));
-set(ref(db,'rooms/'+room+'/bone'),enc(boneTiles));
-set(ref(db,'rooms/'+room+'/state/reveal'),null)};
-window.saveBone=function(boneTiles){if(myUid&&isHost)set(ref(db,'rooms/'+room+'/bone'),enc(boneTiles))};
-window.requestDraw=function(){if(myUid)set(ref(db,'rooms/'+room+'/drawReq/'+myUid),Date.now())};
-window.giveTile=function(uid,tile){
-set(ref(db,'rooms/'+room+'/hands/'+uid+'/inbox'),{tile:(+tile[0])+'-'+(+tile[1]),time:Date.now()});
-set(ref(db,'rooms/'+room+'/drawReq/'+uid),null)};
-window.publishReveal=function(myHand){
-if(myUid)set(ref(db,'rooms/'+room+'/state/reveal/'+myUid),enc(myHand))};
+set(ref(db,'rooms/'+room+'/state'),{...s,by:myUid,time:Date.now()})};
 window.setMyMic=function(on){if(myUid)update(ref(db,'rooms/'+room+'/players/'+myUid),{mic:on})};
 window.setRoomPass=function(p){set(ref(db,'rooms/'+room+'/pass'),p||null)};
 window.acceptMic=function(seat){if(myUid)update(ref(db,'rooms/'+room+'/players/'+myUid),{seat:seat,mic:true})};
@@ -594,20 +522,6 @@ Object.keys(players).forEach(uid=>{if(uid!=myUid)oppName=players[uid].name});
 pushInfo()});
 onValue(ref(db,'rooms/'+room+'/mutes'),s=>{mutes=s.val()||{};pushInfo()});
 onValue(ref(db,'rooms/'+room+'/locks'),s=>{locks=s.val()||{};pushInfo()});
-onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),s=>{window.setMyHand(dec(s.val()))});
-onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/inbox'),s=>{
-let v=s.val();
-if(v&&v.tile&&Date.now()-v.time<15000){
-set(ref(db,'rooms/'+room+'/hands/'+myUid+'/inbox'),null);
-window.gotTile(typeof v.tile=='string'?v.tile.split('-').map(Number):Object.values(v.tile).map(Number))}});
-if(isHost)onValue(ref(db,'rooms/'+room+'/bone'),s=>{window.setBone(dec(s.val()))});
-onValue(ref(db,'rooms/'+room+'/drawReq'),s=>{
-let v=s.val()||{};
-Object.keys(v).forEach(uid=>{if(uid!=myUid&&isHost)window.hostDrawRequest(uid)})});
-onValue(ref(db,'rooms/'+room+'/state/reveal'),s=>{
-let v=s.val()||{},out={};
-Object.keys(v).forEach(uid=>out[uid]=dec(v[uid]));
-window.applyReveal(out)});
 onValue(ref(db,'rooms/'+room+'/invite/'+myUid),s=>{
 let v=s.val();
 if(v&&Date.now()-v.time<15000)window.micInvite(v.seat)});

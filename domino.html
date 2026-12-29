@@ -537,3 +537,7 @@ join();
 }).catch(e=>{onlineDot.textContent='🔴 مش متصل';alert('Firebase: '+e.message)});
 </script>
 </body></html>
+<script>
+let _startRound=startRound;
+startRound=function(){_startRound();if(lastWinner===null&&scores[0]==0&&scores[1]==0&&chain.length==1){turn=0;draw();startTimer()}};
+</script>

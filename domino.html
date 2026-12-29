@@ -1,10 +1,10 @@
-<!-- v31 -->
+<!-- v32 -->
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>دومينو</title>
 <style>
 *{box-sizing:border-box;font-family:Tahoma;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;margin:0;background:radial-gradient(circle at 50% 0,#166534,#052e16);color:#fff;padding:5px 5px 52px;text-align:center;display:flex;flex-direction:column;touch-action:manipulation}
-#seats{display:flex;direction:ltr;justify-content:center;gap:4px;background:#0007;border:2px solid #d4a017;border-radius:14px;padding:3px;margin-bottom:3px;flex:0 0 auto}
+#seats{display:flex;justify-content:center;gap:4px;background:#0007;border:2px solid #d4a017;border-radius:14px;padding:3px;margin-bottom:3px;flex:0 0 auto}
 .seat{cursor:pointer;text-align:center;width:36px}
 .seat .avatar{width:30px;height:30px;font-size:16px;filter:none;opacity:1;overflow:hidden}
 .seat .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -467,7 +467,7 @@ online=saveOnline};
 function canonState(){
 let counts=[0,0],cs=[0,0];
 for(let i=0;i<2;i++){counts[(mySeat+i)%2]=hands[i].length;cs[(mySeat+i)%2]=scores[i]}
-return{counts:counts,boneN:boneN,chain:chain,placed:placed,leftEnd:leftEnd,rightEnd:rightEnd,
+return{counts:counts,boneN:boneN,chain:chain.map(t=>t.join('-')),placed:placed,leftEnd:leftEnd,rightEnd:rightEnd,
 turn:(mySeat+turn)%2,passes:passes,over:over,scores:cs,state:state,reveal:reveal,
 lastWinner:lastWinner===null?null:(mySeat+lastWinner)%2,msg:msg.textContent}}
 function syncState(){
@@ -481,7 +481,10 @@ if(!s||!s.counts)return;
 applying=true;
 let sc=[0,0,0,0];
 for(let i=0;i<2;i++)sc[i]=(s.scores||[])[(mySeat+i)%2]||0;
-scores=sc;boneN=s.boneN||0;chain=s.chain||[];placed=s.placed||[];
+scores=sc;boneN=s.boneN||0;
+chain=(Array.isArray(s.chain)?s.chain:Object.values(s.chain||{})).map(t=>typeof t=='string'?t.split('-').map(Number):Object.values(t));
+placed=Array.isArray(s.placed)?s.placed:Object.values(s.placed||{});
+placed.forEach(p=>{if(p.v&&!Array.isArray(p.v))p.v=Object.values(p.v)});
 leftEnd=s.leftEnd||null;rightEnd=s.rightEnd||null;
 turn=((s.turn||0)-mySeat+2)%2;passes=s.passes||0;over=!!s.over;
 state=s.state||'playing';reveal=!!s.reveal;pending=null;mode='2';N=2;
@@ -527,6 +530,8 @@ const params=new URLSearchParams(location.search);
 const room='1000';
 const isHost=window.__host||params.get('host')=='1';
 let myUid=null,hostUid=null,count=1,oppName=null,oppUid=null,players={},mutes={},locks={};
+const enc=h=>(h||[]).map(t=>t.join('-'));
+const dec=a=>(Array.isArray(a)?a:Object.values(a||{})).map(x=>typeof x=='string'?x.split('-').map(Number):Object.values(x));
 function pushInfo(){
 if(!myUid)return;
 oppUid=null;
@@ -543,20 +548,20 @@ window.setPlayers(seatsArr,belowArr,locks)}
 window.sendState=function(s,myHand){
 if(!myUid)return;
 set(ref(db,'rooms/'+room+'/state'),{...s,by:myUid,time:Date.now()});
-set(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),myHand)};
+set(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),enc(myHand))};
 window.dealHands=function(myHand,oppHand,boneTiles,oUid){
 if(!myUid)return;
-set(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),myHand);
-if(oUid)set(ref(db,'rooms/'+room+'/hands/'+oUid+'/tiles'),oppHand);
-set(ref(db,'rooms/'+room+'/bone'),boneTiles);
+set(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),enc(myHand));
+if(oUid)set(ref(db,'rooms/'+room+'/hands/'+oUid+'/tiles'),enc(oppHand));
+set(ref(db,'rooms/'+room+'/bone'),enc(boneTiles));
 set(ref(db,'rooms/'+room+'/state/reveal'),null)};
-window.saveBone=function(boneTiles){if(myUid&&isHost)set(ref(db,'rooms/'+room+'/bone'),boneTiles)};
+window.saveBone=function(boneTiles){if(myUid&&isHost)set(ref(db,'rooms/'+room+'/bone'),enc(boneTiles))};
 window.requestDraw=function(){if(myUid)set(ref(db,'rooms/'+room+'/drawReq/'+myUid),Date.now())};
 window.giveTile=function(uid,tile){
-set(ref(db,'rooms/'+room+'/hands/'+uid+'/inbox'),{tile:tile,time:Date.now()});
+set(ref(db,'rooms/'+room+'/hands/'+uid+'/inbox'),{tile:tile.join('-'),time:Date.now()});
 set(ref(db,'rooms/'+room+'/drawReq/'+uid),null)};
 window.publishReveal=function(myHand){
-if(myUid)set(ref(db,'rooms/'+room+'/state/reveal/'+myUid),myHand)};
+if(myUid)set(ref(db,'rooms/'+room+'/state/reveal/'+myUid),enc(myHand))};
 window.setMyMic=function(on){if(myUid)update(ref(db,'rooms/'+room+'/players/'+myUid),{mic:on})};
 window.setRoomPass=function(p){set(ref(db,'rooms/'+room+'/pass'),p||null)};
 window.acceptMic=function(seat){if(myUid)update(ref(db,'rooms/'+room+'/players/'+myUid),{seat:seat,mic:true})};
@@ -586,17 +591,20 @@ Object.keys(players).forEach(uid=>{if(uid!=myUid)oppName=players[uid].name});
 pushInfo()});
 onValue(ref(db,'rooms/'+room+'/mutes'),s=>{mutes=s.val()||{};pushInfo()});
 onValue(ref(db,'rooms/'+room+'/locks'),s=>{locks=s.val()||{};pushInfo()});
-onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),s=>{window.setMyHand(s.val())});
+onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/tiles'),s=>{window.setMyHand(dec(s.val()))});
 onValue(ref(db,'rooms/'+room+'/hands/'+myUid+'/inbox'),s=>{
 let v=s.val();
 if(v&&v.tile&&Date.now()-v.time<15000){
 set(ref(db,'rooms/'+room+'/hands/'+myUid+'/inbox'),null);
-window.gotTile(v.tile)}});
-if(isHost)onValue(ref(db,'rooms/'+room+'/bone'),s=>{window.setBone(s.val())});
+window.gotTile(typeof v.tile=='string'?v.tile.split('-').map(Number):Object.values(v.tile))}});
+if(isHost)onValue(ref(db,'rooms/'+room+'/bone'),s=>{window.setBone(dec(s.val()))});
 onValue(ref(db,'rooms/'+room+'/drawReq'),s=>{
 let v=s.val()||{};
 Object.keys(v).forEach(uid=>{if(uid!=myUid&&isHost)window.hostDrawRequest(uid)})});
-onValue(ref(db,'rooms/'+room+'/state/reveal'),s=>{window.applyReveal(s.val()||{})});
+onValue(ref(db,'rooms/'+room+'/state/reveal'),s=>{
+let v=s.val()||{},out={};
+Object.keys(v).forEach(uid=>out[uid]=dec(v[uid]));
+window.applyReveal(out)});
 onValue(ref(db,'rooms/'+room+'/invite/'+myUid),s=>{
 let v=s.val();
 if(v&&Date.now()-v.time<15000)window.micInvite(v.seat)});

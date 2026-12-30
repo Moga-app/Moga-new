@@ -560,3 +560,99 @@ grid.insertBefore(c,grid.firstChild);
 done=true;
 },500);
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyASrH125_ADOvri6V5foszcmo7CyCvsA64",
+  authDomain:"moga-a4ae9.firebaseapp.com",
+  databaseURL:"https://moga-a4ae9-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"moga-a4ae9",
+  storageBucket:"moga-a4ae9.firebasestorage.app",
+  messagingSenderId:"1083251979053",
+  appId:"1:1083251979053:web:9264d3601c0efb6c60d9a4"
+});
+const auth=firebase.auth(), db=firebase.database();
+let ME=null, myStream=null, peers={}, micOn=false, roomRef=null;
+
+let box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;background:#090503;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;direction:rtl';
+box.innerHTML=`<div style="font-size:44px">👑</div><h1 style="color:#f6c945;margin:6px">Moga</h1>
+<input id="em" type="email" placeholder="الإيميل" style="max-width:340px">
+<input id="pw" type="password" placeholder="كلمة السر" style="max-width:340px">
+<button id="loginBtn" style="max-width:340px">دخول</button>
+<button id="regBtn" style="max-width:340px;background:#2a1a05;color:#f6c945;border:1px solid #b8860b">حساب جديد</button>
+<p id="authMsg" style="color:#f87171"></p>`;
+document.body.appendChild(box);
+
+function authErr(e){authMsg.textContent=
+ e.code=='auth/email-already-in-use'?'الإيميل ده مسجل، دوس دخول':
+ e.code=='auth/invalid-credential'?'الإيميل أو كلمة السر غلط':
+ e.code=='auth/weak-password'?'كلمة السر قصيرة، 6 حروف على الأقل':
+ e.code=='auth/invalid-email'?'اكتب إيميل صح':'حصلت مشكلة، جرب تاني'}
+loginBtn.onclick=()=>auth.signInWithEmailAndPassword(em.value.trim(),pw.value).catch(authErr);
+regBtn.onclick=()=>auth.createUserWithEmailAndPassword(em.value.trim(),pw.value).catch(authErr);
+
+auth.onAuthStateChanged(u=>{
+ ME=u;
+ box.style.display=u?'none':'flex';
+ if(u){myName=u.email.split('@')[0];myNameEl.textContent=myName;
+  db.ref('presence/'+u.uid).set({name:myName,online:true});
+  db.ref('presence/'+u.uid).onDisconnect().remove();}
+});
+
+let micBtn=document.createElement('div');
+micBtn.textContent='🎤';
+micBtn.style.cssText='position:fixed;bottom:95px;right:14px;width:58px;height:58px;border-radius:50%;background:#333;color:#fff;display:none;align-items:center;justify-content:center;font-size:28px;z-index:9999;cursor:pointer;border:2px solid #f6c945';
+document.body.appendChild(micBtn);
+setInterval(()=>{micBtn.style.display=
+ document.getElementById('room').classList.contains('active')?'flex':'none'},500);
+
+function roomId(){return encodeURIComponent(currentRoom).replace(/%/g,'_')}
+async function joinVoice(){
+ myStream=await navigator.mediaDevices.getUserMedia({audio:true});
+ roomRef=db.ref('rooms/'+roomId()+'/peers');
+ let snap=await roomRef.once('value');
+ let others=Object.keys(snap.val()||{}).filter(id=>id!=ME.uid);
+ if(others.length>=6){toast('الغرفة كملت 6 متكلمين');return false}
+ await roomRef.child(ME.uid).set({name:myName});
+ roomRef.child(ME.uid).onDisconnect().remove();
+ others.forEach(id=>callPeer(id,true));
+ roomRef.on('child_added',s=>{if(s.key!=ME.uid&&!peers[s.key])callPeer(s.key,false)});
+ roomRef.on('child_removed',s=>{if(peers[s.key]){peers[s.key].close();delete peers[s.key]}});
+ db.ref('rooms/'+roomId()+'/signals/'+ME.uid).on('child_added',async s=>{
+  let m=s.val();s.ref.remove();
+  let pc=peers[m.from]||callPeer(m.from,false);
+  if(m.type=='offer'){await pc.setRemoteDescription(m.sdp);
+   let a=await pc.createAnswer();await pc.setLocalDescription(a);
+   sendSig(m.from,{type:'answer',sdp:a});}
+  if(m.type=='answer')await pc.setRemoteDescription(m.sdp);
+  if(m.type=='ice'&&m.candidate)pc.addIceCandidate(m.candidate).catch(()=>{});
+ });
+ return true;
+}
+function sendSig(to,m){m.from=ME.uid;
+ db.ref('rooms/'+roomId()+'/signals/'+to).push(m)}
+function callPeer(id,caller){
+ let pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+ peers[id]=pc;
+ myStream.getTracks().forEach(t=>pc.addTrack(t,myStream));
+ pc.ontrack=e=>{let a=new Audio();a.srcObject=e.streams[0];a.play()};
+ pc.onicecandidate=e=>{if(e.candidate)sendSig(id,{type:'ice',candidate:e.candidate})};
+ if(caller)pc.createOffer().then(async o=>{
+  await pc.setLocalDescription(o);sendSig(id,{type:'offer',sdp:o})});
+ return pc;
+}
+micBtn.onclick=async()=>{
+ if(!micOn){
+  try{ if(!myStream){if(!await joinVoice())return}
+   myStream.getAudioTracks()[0].enabled=true;
+   micOn=true;micBtn.style.background='#22c55e';toast('المايك شغال 🎤');
+  }catch(e){toast('اسمح باستخدام الميكروفون 🎤')}
+ }else{
+  myStream.getAudioTracks()[0].enabled=false;
+  micOn=false;micBtn.style.background='#333';toast('كتمت المايك 🔇');
+ }
+};
+</script>

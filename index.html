@@ -735,3 +735,16 @@ await oldMicClick();
 if(ME)db.ref('rooms/'+roomId()+'/roomUsers/'+ME.uid+'/mic').set(micOn);
 };
 </script>
+<script>
+gBtn.onclick=()=>{
+let p=new firebase.auth.GoogleAuthProvider();
+p.setCustomParameters({prompt:'select_account'});
+auth.signInWithPopup(p).catch(e=>{
+authMsg.textContent='حصلت مشكلة في دخول جوجل، جرب تاني'})};
+let outBtn=document.createElement('div');
+outBtn.textContent='خروج';
+outBtn.style.cssText='position:fixed;top:70px;left:10px;background:#dc2626;color:#fff;padding:7px 14px;border-radius:25px;z-index:99998;cursor:pointer;font-weight:bold';
+outBtn.onclick=()=>auth.signOut();
+document.body.appendChild(outBtn);
+setInterval(()=>{outBtn.style.display=ME?'block':'none'},500);
+</script>

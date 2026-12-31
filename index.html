@@ -656,3 +656,82 @@ micBtn.onclick=async()=>{
  }
 };
 </script>
+<script>
+let gBtn=document.createElement('button');
+gBtn.textContent='الدخول بجوجل G';
+gBtn.style.cssText='max-width:340px;background:#fff;color:#000';
+gBtn.onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+authMsg.textContent=e.code=='auth/unauthorized-domain'?'الدومين ده مش مسموح في Firebase':'حصلت مشكلة في دخول جوجل، جرب تاني'});
+box.insertBefore(gBtn,box.children[2]);
+auth.onAuthStateChanged(u=>{if(u){myName=u.displayName||myName;myNameEl.textContent=myName;
+if(u.photoURL){myAvatarSrc=u.photoURL;myAvatar.src=u.photoURL}}});
+
+let realUsers={},realHost=null,selectedRealUid=null,realRoomSetup='';
+let personBox=document.createElement('div');
+personBox.style.cssText='position:fixed;bottom:0;right:0;left:0;background:#171106;border-top:2px solid #b8860b;border-radius:24px 24px 0 0;padding:18px;z-index:100000;display:none;text-align:center;direction:rtl';
+personBox.innerHTML=`<img id="realPImg" style="width:80px;height:80px;border-radius:50%;border:3px solid #f6c945;object-fit:cover">
+<h3 id="realPName"></h3>
+<button onclick="downReal()">⬇️ تنزيل من المايك</button>
+<button onclick="kickReal()" style="background:#dc2626;color:#fff">🚫 طرد من الروم</button>
+<button onclick="personBox.style.display='none'" style="background:#333;color:#fff">إلغاء</button>`;
+document.body.appendChild(personBox);
+
+drawSeats=function(){
+let labels=["مقدم الحدث","No.2","No.3","No.4","No.5","No.6","No.7","No.8"];
+let list=Object.entries(realUsers).slice(0,8);
+seats.innerHTML=labels.map((l,i)=>{
+let item=list[i];
+if(!item)return `<div><div class="seat" style="border-color:#555">🛋️</div>${l}<br>💗 0</div>`;
+let uid=item[0],u=item[1];
+return `<div><div class="seat ${u.mic?'speaking':''}" onclick="realPersonClick('${uid}')"><img src="${u.photo||'https://i.pravatar.cc/150?img=11'}"></div>${uid==realHost?'👑 ':''}${u.name||'مستخدم'}<br>${u.mic?'🎤':'🔇'} 💗 0</div>`}).join('')};
+drawSeats();
+
+function realPersonClick(uid){
+if(!ME||uid==ME.uid)return toast('ده انت 😄');
+if(realHost!=ME.uid)return toast(realUsers[uid].name||'مستخدم');
+selectedRealUid=uid;
+realPName.textContent=realUsers[uid].name||'مستخدم';
+realPImg.src=realUsers[uid].photo||'https://i.pravatar.cc/150?img=11';
+personBox.style.display='block'}
+async function downReal(){
+await db.ref('rooms/'+roomId()+'/down/'+selectedRealUid).set(true);
+personBox.style.display='none';toast('نزلته من المايك ⬇️')}
+async function kickReal(){
+await db.ref('rooms/'+roomId()+'/kicked/'+selectedRealUid).set(true);
+await db.ref('rooms/'+roomId()+'/roomUsers/'+selectedRealUid).remove();
+await db.ref('rooms/'+roomId()+'/peers/'+selectedRealUid).remove();
+personBox.style.display='none';toast('طردته من الروم 🚫')}
+
+let oldEnter=enter;
+enter=async function(n){
+oldEnter(n);
+if(!ME)return;
+let id=roomId(),base=db.ref('rooms/'+id);
+await base.child('kicked/'+ME.uid).remove();
+let hs=await base.child('host').once('value');
+if(!hs.val())await base.child('host').set(ME.uid);
+await base.child('roomUsers/'+ME.uid).set({name:myName,photo:myAvatarSrc,mic:micOn});
+base.child('roomUsers/'+ME.uid).onDisconnect().remove();
+if(realRoomSetup==id)return;
+realRoomSetup=id;
+base.child('host').on('value',s=>{realHost=s.val();drawSeats()});
+base.child('roomUsers').on('value',s=>{realUsers=s.val()||{};drawSeats()});
+base.child('kicked/'+ME.uid).on('value',async s=>{
+if(s.val()){toast('صاحب الروم طردك 🚫');
+await base.child('roomUsers/'+ME.uid).remove();
+await base.child('peers/'+ME.uid).remove();
+if(myStream)myStream.getAudioTracks()[0].enabled=false;
+micOn=false;micBtn.style.background='#333';closeRoom()}});
+base.child('down/'+ME.uid).on('value',async s=>{
+if(s.val()){if(myStream)myStream.getAudioTracks()[0].enabled=false;
+micOn=false;micBtn.style.background='#333';
+await base.child('roomUsers/'+ME.uid+'/mic').set(false);
+await base.child('down/'+ME.uid).remove();
+toast('صاحب الروم نزلك من المايك ⬇️')}});
+};
+let oldMicClick=micBtn.onclick;
+micBtn.onclick=async()=>{
+await oldMicClick();
+if(ME)db.ref('rooms/'+roomId()+'/roomUsers/'+ME.uid+'/mic').set(micOn);
+};
+</script>

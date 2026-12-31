@@ -1038,3 +1038,138 @@ if(host==ME.uid)
 await base.child('roomUsers/'+ME.uid).update({seat:0,downed:false});
 drawSeats()};
   </script>
+<script>
+let wasInRoom=false,cleaning=false;
+async function leaveCleanup(){
+if(cleaning||!ME||!currentRoom)return;
+cleaning=true;
+let base=db.ref('rooms/'+roomId());
+try{
+if(localStream)localStream.getTracks().forEach(t=>t.stop());
+localStream=null;
+Object.values(peers).forEach(p=>{try{p.close()}catch(e){}});
+peers={};micOn=false;
+micBtn.classList.remove('on');
+await base.child('roomUsers/'+ME.uid).remove();
+await base.child('micApproved/'+ME.uid).remove();
+await base.child('micReq2/'+ME.uid).remove();
+}catch(e){}
+cleaning=false}
+setInterval(()=>{
+let inRoom=document.getElementById('room')
+.classList.contains('active');
+if(inRoom)wasInRoom=true;
+else if(wasInRoom){wasInRoom=false;leaveCleanup()}
+},400);
+window.addEventListener('beforeunload',()=>{leaveCleanup()});
+
+let prevEnter4=enter;
+enter=async function(n){
+await prevEnter4(n);
+if(ME)db.ref('rooms/'+roomId()+'/roomUsers/'+ME.uid)
+.onDisconnect().remove()};
+
+realPersonClick=async function(uid){
+selectedRealUid=uid;
+let u=realUsers[uid]||{};
+let head=`<img src="${u.photo||'https://i.pravatar.cc/150?img=11'}" style="width:80px;height:80px;border-radius:50%;border:3px solid #f6c945;object-fit:cover">
+<h3>${uid==realHost?'👑 ':''}${u.name||'مستخدم'}</h3>`;
+if(uid==ME.uid){
+personBox.innerHTML=head+`
+<button onclick="selfMute()">${micOn?'🔇 كتم المايك':'🎤 فتح المايك'}</button>
+<button onclick="selfDown()" style="background:#dc2626;color:#fff">⬇️ تنزيل من المايك</button>
+<button onclick="personBox.style.display='none'">إغلاق</button>`;
+}else{
+let following=false;
+try{following=!!(await db.ref('users/'+ME.uid+
+'/following/'+uid).once('value')).val()}catch(e){}
+let hostBtns='';
+if(realHost==ME.uid)hostBtns=`
+<button onclick="hostInvite()">🎤 دعوة للمايك</button>
+<button onclick="hostMove()">↔️ نقل لكرسي تاني</button>
+<button onclick="downReal()" style="background:#dc2626;color:#fff">⬇️ تنزيل من المايك</button>
+<button onclick="kickReal()" style="background:#7f1d1d;color:#fff">🚫 طرد من الروم</button>`;
+personBox.innerHTML=head+hostBtns+`
+<button onclick="toggleFollow('${uid}')">${following?'💔 إلغاء المتابعة':'➕ متابعة'}</button>
+<button onclick="msgPerson('${(u.name||'').replace(/'/g,'')}')">💬 رسالة</button>
+<button onclick="giftPerson()">🎁 هدية</button>
+<button onclick="personBox.style.display='none'">إغلاق</button>`;
+}
+personBox.style.display='block'};
+
+async function selfMute(){
+personBox.style.display='none';
+await micBtn.onclick()}
+async function selfDown(){
+personBox.style.display='none';
+if(micOn)await micBtn.onclick();
+let base=db.ref('rooms/'+roomId());
+await base.child('roomUsers/'+ME.uid)
+.update({mic:false,downed:true,seat:null});
+await base.child('micApproved/'+ME.uid).remove();
+toast('نزلت من المايك ⬇️')}
+async function toggleFollow(uid){
+let ref=db.ref('users/'+ME.uid+'/following/'+uid);
+let cur=(await ref.once('value')).val();
+await ref.set(cur?null:true);
+personBox.style.display='none';
+toast(cur?'لغيت المتابعة 💔':'بقيت تتابعه ✅')}
+function msgPerson(name){
+personBox.style.display='none';
+chatInput.value='@'+name+' ';
+chatInput.focus()}
+async function hostInvite(){
+let base=db.ref('rooms/'+roomId());
+let s=seatOf(selectedRealUid);
+if(s<0)s=freeSeat();
+if(s<0)return toast('مفيش كرسي فاضي 🛋️');
+await base.child('micApproved/'+selectedRealUid).set(true);
+await base.child('roomUsers/'+selectedRealUid)
+.update({downed:false,seat:s});
+await base.child('micInvite/'+selectedRealUid).set(true);
+personBox.style.display='none';toast('بعتله دعوة مايك 🎤')}
+function hostMove(){
+moveUid=selectedRealUid;
+personBox.style.display='none';
+toast('دوس على الكرسي الفاضي اللي عايز تنقله عليه 🛋️')}
+
+let giftTarget=null;
+function openGifts(target){
+let people=Object.entries(realUsers)
+.filter(x=>x[0]!=ME.uid);
+if(!people.length)return toast('مفيش حد حقيقي في الروم تبعتله هدية 🎁');
+giftTarget=target&&realUsers[target]?target:people[0][0];
+let gifts=[['🌹',10],['❤️',20],['🎂',50],['🚗',200],['💎',500],['👑',1000]];
+giftBox.innerHTML=`
+<h3>🎁 ابعت هدية لمين؟</h3>
+<div style="display:flex;gap:12px;overflow-x:auto;padding:8px">
+${people.map(x=>`
+<div onclick="openGifts('${x[0]}')" style="text-align:center;cursor:pointer;opacity:${giftTarget==x[0]?1:.45}">
+<img src="${x[1].photo||'https://i.pravatar.cc/150?img=11'}" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid ${giftTarget==x[0]?'#f6c945':'#555'}">
+<div style="font-size:12px">${x[1].name||'مستخدم'}</div></div>`).join('')}
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px">
+${gifts.map(g=>`
+<button onclick="sendGift('${g[0]}',${g[1]})" style="font-size:30px;padding:12px">
+${g[0]}<div style="font-size:13px">🪙 ${g[1]}</div></button>`).join('')}
+</div>
+<button onclick="giftBox.style.display='none'">إغلاق</button>`;
+giftBox.style.display='block'}
+function sendGift(icon,price){
+let u=realUsers[giftTarget];
+if(!u)return;
+giftBox.style.display='none';
+chatInput.value='🎁 أهدى '+icon+' إلى '+(u.name||'مستخدم');
+let sendBtn=[...document.querySelectorAll('button')]
+.find(b=>b.textContent.trim()=='إرسال');
+if(sendBtn)sendBtn.click();
+toast('بعت الهدية '+icon)}
+function giftPerson(){
+personBox.style.display='none';
+openGifts(selectedRealUid)}
+document.addEventListener('click',e=>{
+let bar=e.target.closest('.roomBar');
+if(bar&&e.target.textContent.includes('🎁')){
+e.preventDefault();e.stopPropagation();
+openGifts(null)}},true);
+</script>

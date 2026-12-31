@@ -925,3 +925,116 @@ await base.child('micApproved/'+selectedRealUid).remove();
 await base.child('down/'+selectedRealUid).set(true);
 personBox.style.display='none';toast('نزلته من المايك ⬇️')};
   </script>
+<script>
+spkBtn.style.cssText='width:42px;height:42px;border-radius:50%;background:#ffffff1c;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer';
+document.querySelector('.roomBar').appendChild(spkBtn);
+
+let moveUid=null,req2Setup='';
+let reqBox=document.createElement('div');
+reqBox.style.cssText='position:fixed;bottom:0;right:0;left:0;background:#171106;border-top:2px solid #b8860b;border-radius:24px 24px 0 0;padding:18px;z-index:100001;display:none;text-align:center;direction:rtl';
+document.body.appendChild(reqBox);
+
+function seatOf(uid){let u=realUsers[uid];
+return u&&u.seat!==undefined&&u.seat!==null?u.seat:-1}
+function freeSeat(){
+let taken=Object.values(realUsers).map(u=>u.seat);
+for(let i=1;i<8;i++)if(!taken.includes(i)&&!lockedSeats[i])return i;
+return -1}
+
+drawSeats=function(){
+let labels=["مقدم الحدث","No.2","No.3","No.4","No.5","No.6","No.7","No.8"];
+seats.innerHTML=labels.map((l,i)=>{
+let item=Object.entries(realUsers)
+.find(x=>x[1].seat==i&&!x[1].downed);
+if(!item){
+let locked=lockedSeats[i];
+return `<div><div class="seat" style="border-color:${locked?'#dc2626':'#555'}" onclick="seatClick(${i})">${locked?'🔒':'🛋️'}</div>${locked?'مقفول':l}<br>💗 0</div>`}
+let uid=item[0],u=item[1];
+return `<div><div class="seat ${u.mic?'speaking':''}" onclick="realPersonClick('${uid}')"><img src="${u.photo||'https://i.pravatar.cc/150?img=11'}"></div>${uid==realHost?'👑 ':''}${u.name||'مستخدم'}<br>${u.mic?'🎤':'🔇'} 💗 0</div>`}).join('')};
+
+requestMic=async function(seat){
+if(seat===undefined)seat=freeSeat();
+if(seat<0)return toast('مفيش كرسي فاضي 🛋️');
+await db.ref('rooms/'+roomId()+'/micReq2/'+ME.uid)
+.set({name:myName,photo:myAvatarSrc,seat:seat});
+toast('بعت طلب على كرسي رقم '+(seat+1)+' ✋')};
+
+seatClick=async function(i){
+if(!ME)return;
+let base=db.ref('rooms/'+roomId());
+if(realHost==ME.uid){
+if(moveUid){
+await base.child('roomUsers/'+moveUid)
+.update({seat:i,downed:false});
+await base.child('micApproved/'+moveUid).set(true);
+moveUid=null;toast('نقلته لكرسي رقم '+(i+1)+' ✅');return}
+let willLock=!lockedSeats[i];
+await base.child('lockedSeats/'+i).set(willLock?true:null);
+toast(willLock?'قفلت كرسي رقم '+(i+1)+' 🔒'
+:'فتحت كرسي رقم '+(i+1)+' 🔓');return}
+if(lockedSeats[i])return toast('الكرسي ده مقفول 🔒');
+if(seatOf(ME.uid)>=0)return toast('انت قاعد على كرسي أصلًا 🎤');
+requestMic(i)};
+
+let moveBtn=document.createElement('button');
+moveBtn.textContent='↔️ نقل لكرسي تاني';
+moveBtn.onclick=()=>{moveUid=selectedRealUid;
+personBox.style.display='none';
+toast('دوس على الكرسي الفاضي اللي عايز تنقله عليه 🛋️')};
+personBox.insertBefore(moveBtn,personBox.children[3]);
+
+inviteBtn.onclick=async()=>{
+let base=db.ref('rooms/'+roomId());
+let s=seatOf(selectedRealUid);
+if(s<0)s=freeSeat();
+if(s<0)return toast('مفيش كرسي فاضي 🛋️');
+await base.child('micApproved/'+selectedRealUid).set(true);
+await base.child('roomUsers/'+selectedRealUid)
+.update({downed:false,seat:s});
+await base.child('micInvite/'+selectedRealUid).set(true);
+personBox.style.display='none';toast('بعتله دعوة مايك 🎤')};
+
+downReal=async function(){
+let base=db.ref('rooms/'+roomId());
+await base.child('roomUsers/'+selectedRealUid)
+.update({mic:false,downed:true,seat:null});
+await base.child('micApproved/'+selectedRealUid).remove();
+await base.child('down/'+selectedRealUid).set(true);
+personBox.style.display='none';toast('نزلته من المايك ⬇️')};
+
+setInterval(()=>{
+if(!ME||realHost!=ME.uid)return;
+let key=roomId();
+if(req2Setup==key)return;
+req2Setup=key;
+db.ref('rooms/'+key+'/micReq2').on('child_added',s=>{
+let u=s.val();if(!u)return;
+reqBox.innerHTML=`
+<img src="${u.photo||'https://i.pravatar.cc/150?img=11'}" style="width:70px;height:70px;border-radius:50%;border:3px solid #f6c945;object-fit:cover">
+<h3>${u.name} عايز يقعد على كرسي رقم ${u.seat+1} 🎤</h3>
+<button id="reqYes">✅ قبول</button>
+<button id="reqNo" style="background:#dc2626;color:#fff">❌ رفض</button>`;
+reqBox.style.display='block';
+let base=db.ref('rooms/'+key);
+reqYes.onclick=async()=>{
+await base.child('micApproved/'+s.key).set(true);
+await base.child('roomUsers/'+s.key)
+.update({downed:false,seat:u.seat});
+await base.child('micReq2/'+s.key).remove();
+reqBox.style.display='none';toast('قبلت الطلب ✅')};
+reqNo.onclick=async()=>{
+await base.child('micReq2/'+s.key).remove();
+reqBox.style.display='none';toast('رفضت الطلب ❌')};
+});
+},700);
+
+let prevEnter3=enter;
+enter=async function(n){
+await prevEnter3(n);
+if(!ME)return;
+let base=db.ref('rooms/'+roomId());
+let host=(await base.child('host').once('value')).val();
+if(host==ME.uid)
+await base.child('roomUsers/'+ME.uid).update({seat:0,downed:false});
+drawSeats()};
+  </script>

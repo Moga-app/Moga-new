@@ -748,3 +748,48 @@ outBtn.onclick=()=>auth.signOut();
 document.body.appendChild(outBtn);
 setInterval(()=>{outBtn.style.display=ME?'block':'none'},500);
 </script>
+<script>
+callPeer=function(id,caller){
+let pc=new RTCPeerConnection({iceServers:[
+{urls:'stun:stun.l.google.com:19302'},
+{urls:'stun:stun1.l.google.com:19302'}]});
+peers[id]=pc;
+myStream.getTracks().forEach(t=>pc.addTrack(t,myStream));
+pc.ontrack=e=>{
+let a=document.createElement('audio');
+a.srcObject=e.streams[0];a.autoplay=true;a.playsInline=true;
+document.body.appendChild(a);a.play().catch(()=>{})};
+pc.onicecandidate=e=>{
+if(e.candidate)sendSig(id,{type:'ice',candidate:e.candidate.toJSON()})};
+if(caller)pc.createOffer().then(async o=>{
+await pc.setLocalDescription(o);
+sendSig(id,{type:'offer',sdp:{type:o.type,sdp:o.sdp}})});
+return pc};
+
+joinVoice=async function(){
+myStream=await navigator.mediaDevices.getUserMedia({audio:true});
+roomRef=db.ref('rooms/'+roomId()+'/peers');
+let snap=await roomRef.once('value');
+let others=Object.keys(snap.val()||{}).filter(id=>id!=ME.uid);
+if(others.length>=6){toast('الغرفة كملت 6 متكلمين');return false}
+db.ref('rooms/'+roomId()+'/signals/'+ME.uid).off();
+db.ref('rooms/'+roomId()+'/signals/'+ME.uid).on('child_added',async s=>{
+let m=s.val();s.ref.remove();
+let pc=peers[m.from]||callPeer(m.from,false);
+try{
+if(m.type=='offer'){await pc.setRemoteDescription(m.sdp);
+let a=await pc.createAnswer();await pc.setLocalDescription(a);
+sendSig(m.from,{type:'answer',sdp:{type:a.type,sdp:a.sdp}})}
+if(m.type=='answer')await pc.setRemoteDescription(m.sdp);
+if(m.type=='ice'&&m.candidate)await pc.addIceCandidate(m.candidate);
+}catch(e){}});
+await roomRef.child(ME.uid).set({name:myName});
+roomRef.child(ME.uid).onDisconnect().remove();
+others.forEach(id=>callPeer(id,true));
+roomRef.off('child_added');roomRef.off('child_removed');
+roomRef.on('child_added',s=>{
+if(s.key!=ME.uid&&!peers[s.key])callPeer(s.key,false)});
+roomRef.on('child_removed',s=>{
+if(peers[s.key]){peers[s.key].close();delete peers[s.key]}});
+return true};
+</script>

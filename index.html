@@ -832,3 +832,96 @@ await prevMic2();
 if(ME&&micOn)db.ref('rooms/'+roomId()+'/roomUsers/'+ME.uid)
 .update({mic:true,downed:false})};
 </script>
+<script>
+let lockedSeats={},lockSetup='',reqSetup='',invSetup='';
+let roomMuted=false;
+let spkBtn=document.createElement('div');
+spkBtn.textContent='🔊';
+spkBtn.style.cssText='position:fixed;bottom:165px;right:14px;width:58px;height:58px;border-radius:50%;background:#333;color:#fff;display:none;align-items:center;justify-content:center;font-size:28px;z-index:9999;cursor:pointer;border:2px solid #f6c945';
+spkBtn.onclick=()=>{roomMuted=!roomMuted;
+spkBtn.textContent=roomMuted?'🔇':'🔊';
+spkBtn.style.background=roomMuted?'#dc2626':'#333';
+toast(roomMuted?'كتمت صوت الروم 🔇':'فتحت صوت الروم 🔊')};
+document.body.appendChild(spkBtn);
+setInterval(()=>{
+spkBtn.style.display=document.getElementById('room')
+.classList.contains('active')?'flex':'none';
+document.querySelectorAll('audio').forEach(a=>a.muted=roomMuted);
+if(!ME||!currentRoom)return;
+let base=db.ref('rooms/'+roomId());
+if(lockSetup!=roomId()){lockSetup=roomId();
+base.child('lockedSeats').on('value',s=>{
+lockedSeats=s.val()||{};drawSeats()})}
+if(realHost==ME.uid&&reqSetup!=roomId()){reqSetup=roomId();
+base.child('micRequests').on('child_added',s=>{
+let u=s.val();if(!u)return;
+if(confirm(u.name+' عايز يطلع على المايك، تقبل؟')){
+base.child('micApproved/'+s.key).set(true);
+base.child('roomUsers/'+s.key).update({downed:false});
+toast('قبلت طلب المايك ✅')}
+else toast('رفضت طلب المايك ❌');
+base.child('micRequests/'+s.key).remove()})}
+if(invSetup!=roomId()+ME.uid){invSetup=roomId()+ME.uid;
+base.child('micInvite/'+ME.uid).on('value',s=>{
+if(s.val()){toast('صاحب الروم دعاك للمايك، دوس زرار المايك 🎤');
+base.child('micInvite/'+ME.uid).remove()}})}
+},700);
+
+drawSeats=function(){
+let labels=["مقدم الحدث","No.2","No.3","No.4","No.5","No.6","No.7","No.8"];
+let list=Object.entries(realUsers).filter(x=>!x[1].downed);
+list.sort((a,b)=>{
+if(a[0]==realHost)return -1;
+if(b[0]==realHost)return 1;
+return (a[1].joinedAt||0)-(b[1].joinedAt||0)});
+list=list.slice(0,8);
+seats.innerHTML=labels.map((l,i)=>{
+let item=list[i];
+if(!item){
+let locked=lockedSeats[i];
+return `<div><div class="seat" style="border-color:${locked?'#dc2626':'#555'}" onclick="seatClick(${i})">${locked?'🔒':'🛋️'}</div>${locked?'مقفول':l}<br>💗 0</div>`}
+let uid=item[0],u=item[1];
+return `<div><div class="seat ${u.mic?'speaking':''}" onclick="realPersonClick('${uid}')"><img src="${u.photo||'https://i.pravatar.cc/150?img=11'}"></div>${uid==realHost?'👑 ':''}${u.name||'مستخدم'}<br>${u.mic?'🎤':'🔇'} 💗 0</div>`}).join('')};
+
+async function requestMic(){
+await db.ref('rooms/'+roomId()+'/micRequests/'+ME.uid)
+.set({name:myName});
+toast('بعت طلب مايك لصاحب الروم ✋')}
+function seatClick(i){
+if(!ME)return;
+if(realHost==ME.uid){
+db.ref('rooms/'+roomId()+'/lockedSeats/'+i)
+.set(lockedSeats[i]?null:true);
+toast(lockedSeats[i]?'فتحت المايك 🔓':'قفلت المايك 🔒');return}
+if(lockedSeats[i])return toast('المايك ده مقفول 🔒');
+requestMic()}
+
+let curMicClick=micBtn.onclick;
+micBtn.onclick=async()=>{
+if(!micOn&&ME&&realHost&&ME.uid!=realHost){
+let ok=(await db.ref('rooms/'+roomId()+
+'/micApproved/'+ME.uid).once('value')).val();
+if(!ok){requestMic();return}}
+await curMicClick();
+if(ME&&micOn)db.ref('rooms/'+roomId()+
+'/roomUsers/'+ME.uid).update({mic:true,downed:false})};
+
+let inviteBtn=document.createElement('button');
+inviteBtn.textContent='🎤 دعوة للمايك';
+inviteBtn.onclick=async()=>{
+let base=db.ref('rooms/'+roomId());
+await base.child('micApproved/'+selectedRealUid).set(true);
+await base.child('roomUsers/'+selectedRealUid)
+.update({downed:false});
+await base.child('micInvite/'+selectedRealUid).set(true);
+personBox.style.display='none';toast('بعتله دعوة مايك 🎤')};
+personBox.insertBefore(inviteBtn,personBox.children[2]);
+
+downReal=async function(){
+let base=db.ref('rooms/'+roomId());
+await base.child('roomUsers/'+selectedRealUid)
+.update({mic:false,downed:true});
+await base.child('micApproved/'+selectedRealUid).remove();
+await base.child('down/'+selectedRealUid).set(true);
+personBox.style.display='none';toast('نزلته من المايك ⬇️')};
+  </script>

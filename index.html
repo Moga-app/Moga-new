@@ -1,658 +1,211 @@
-<!DOCTYPE html><html lang="ar" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moga</title>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Moga</title>
 <style>
-*{box-sizing:border-box;font-family:Tahoma}body{margin:0;background:#090503;color:#fff;padding-bottom:130px;zoom:.85}
-body.inRoom{padding:0;overflow:hidden}
-header{position:sticky;top:0;z-index:9;background:rgba(20,12,3,.96);padding:8px 6px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #8a6414;white-space:nowrap}
-.logo{font-size:18px;font-weight:900;color:#f6c945}
-.coin,.icon{background:#2a1a05;border:1px solid #b8860b;padding:4px 6px;border-radius:25px;cursor:pointer;font-size:12px}
+*{box-sizing:border-box;font-family:Tahoma}body{margin:0;background:#090503;color:#fff;padding-bottom:90px}
+header{position:sticky;top:0;background:#140c03;padding:12px;display:flex;justify-content:space-between;border-bottom:1px solid #8a6414;z-index:9}
+.logo{font-size:20px;font-weight:900;color:#f6c945}.coin{background:#2a1a05;border:1px solid #b8860b;padding:5px 10px;border-radius:25px}
 .page{display:none;padding:14px}.page.active{display:block}
-#sub{padding-top:140px}
-.banner{height:95px;border-radius:16px;overflow:hidden;position:relative;border:1px solid #b8860b}.banner img{width:100%;height:100%;object-fit:cover}
-.banner div{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:10px;font-size:17px;font-weight:900}
-.tabs{display:flex;gap:8px;overflow:auto;margin:10px 0}.tabs span{background:#211305;border:1px solid #7a5514;padding:6px 14px;border-radius:25px;white-space:nowrap;cursor:pointer;font-size:14px}.tabs .on{background:linear-gradient(#ffe29a,#d4a017);color:#000;font-weight:bold}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.room{border-radius:14px;overflow:hidden;background:#1c1206;border:1px solid #7a5514;cursor:pointer}.room img{width:100%;height:78px;object-fit:cover;display:block}.room div{padding:6px 8px;font-size:13px}.room p{margin:2px 0}
-button{width:100%;background:linear-gradient(#ffe29a,#d4a017);border:0;padding:12px;border-radius:25px;font-weight:bold;cursor:pointer;margin:5px 0}
-.row{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#211305,#120a02);border:1px solid #6b4a12;padding:13px;border-radius:16px;margin:9px 0;cursor:pointer}
-.row img,.av{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #f6c945}.av{width:80px;height:80px;border-width:3px}
-nav{position:fixed;bottom:0;right:0;left:0;background:#140d05;border-top:1px solid #8a6414;display:flex;justify-content:space-around;padding:9px 0;z-index:10;direction:rtl}
-nav div{text-align:center;font-size:13px;color:#ddd;cursor:pointer;width:20%}
-nav .sel{color:#f6c945;font-weight:bold}
-.nic{display:inline-flex;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;font-size:24px;transition:.25s}
-nav .sel .nic{background:radial-gradient(circle,#fff0b3,#d4a017);transform:translateY(-16px) scale(1.18);box-shadow:0 0 20px #d4a017}
-input,select{width:100%;padding:14px;border-radius:25px;border:1px solid #7a5514;background:#1c1206;color:#fff;margin:8px 0}
-.chat{background:rgba(255,255,255,.13);padding:7px 10px;border-radius:12px;margin:6px 0;font-size:13px;line-height:1.7;max-width:90%;width:fit-content}
-.gift{background:radial-gradient(circle at top,#3a2405,#140d05);border:1px solid #8a6414;border-radius:18px;padding:16px;text-align:center;cursor:pointer}.gift i{font-size:56px;font-style:normal}
-#toast{position:fixed;top:75px;right:15px;left:15px;background:linear-gradient(#ffe29a,#d4a017);color:#000;text-align:center;padding:14px;border-radius:16px;font-weight:bold;display:none;z-index:99}
-#room{padding:0;height:118dvh;display:none;flex-direction:column;background:radial-gradient(circle at 50% 0,#1b2a6b,#070b2e 60%,#04061c)}
-#room.active{display:flex}
-.roomTop{display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
-.circleBtn{width:44px;height:44px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff44;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:#fff}
-.roomName{background:#ffffff1c;border-radius:25px;padding:5px 12px;display:flex;gap:9px;align-items:center}.roomName img{width:36px;height:36px;border-radius:10px;object-fit:cover}
-.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px 6px;text-align:center;padding:2px 12px;font-size:12px;direction:rtl}
-.seat{width:48px;height:48px;margin:auto;border-radius:50%;border:3px solid #f6c945;background:#0d1440;display:flex;align-items:center;justify-content:center;font-size:23px;cursor:pointer;overflow:hidden}
-.seat img{width:100%;height:100%;object-fit:cover}.speaking{box-shadow:0 0 0 4px #22c55e,0 0 22px #22c55e}
-.chatTabs{display:flex;gap:16px;padding:6px 16px 0;font-size:14px;color:#aaa;direction:rtl}
-.chatTabs .on{color:#fff;border-bottom:3px solid #f6c945;padding-bottom:4px;font-weight:bold}
-#chat{flex:1;overflow-y:auto;padding:4px 14px 10px;min-height:0;direction:rtl}
-.roomBar{background:rgba(5,8,35,.96);display:flex;justify-content:space-around;align-items:center;padding:6px 4px;border-top:1px solid #f6c94555}
-.roomBar div{width:42px;height:42px;border-radius:50%;background:#ffffff1c;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;position:relative}
-.roomBar .big{width:50px;height:50px;background:radial-gradient(circle,#ffe29a,#b8860b);font-size:25px}
-.badge{position:absolute;top:-4px;left:-2px;background:red;color:#fff;font-size:11px;padding:2px 6px;border-radius:12px}
-.sheet{position:fixed;bottom:0;right:0;left:0;max-height:74dvh;overflow:auto;background:#171106;border-top:2px solid #b8860b;border-radius:24px 24px 0 0;padding:16px;z-index:30;display:none}
-.sheet h3{margin:4px 0 14px}.close{float:left;font-size:24px;cursor:pointer}
-.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
-.tile{background:#ffffff10;border:2px solid #8a641466;border-radius:16px;padding:10px 3px;cursor:pointer;height:124px;overflow:hidden}
-.tile i{font-size:40px;font-style:normal;display:block;height:48px}
-.tile small{font-size:12px;line-height:1.35;display:block}
-.tile.sel{border-color:#f6c945;background:#f6c94533}
-#giftSheet{height:82dvh;overflow:hidden;padding-bottom:22px}
-#giftGrid{height:35dvh;overflow-y:auto;align-content:start;padding-bottom:6px}
-.tool{cursor:pointer;font-size:12px}.tool div{width:56px;height:56px;margin:auto;border-radius:50%;background:#ffffff18;display:flex;align-items:center;justify-content:center;font-size:25px}
-.emojis{font-size:29px;display:flex;gap:12px;overflow:auto;padding:8px 0}.emojis span{cursor:pointer}
-.pHead{display:flex;align-items:center;gap:11px;background:#1c1206;border:1px solid #6b4a12;padding:11px;border-radius:16px}
-.pHead img{width:52px;height:52px;border-radius:50%;border:2px solid #f6c945;object-fit:cover}
-.bubble{max-width:78%;width:fit-content;padding:11px 14px;border-radius:18px;margin:9px 0;line-height:1.6;direction:rtl}
-.them{background:#2a1a05;border:1px solid #6b4a12;border-bottom-right-radius:4px;margin-left:auto}
-.mine{background:linear-gradient(#ffe29a,#d4a017);color:#000;margin-right:auto;border-bottom-left-radius:4px;font-weight:bold}
-#pc{padding-bottom:130px}
-.pBar{position:fixed;bottom:142px;right:14px;left:14px;z-index:5;background:#090503;display:flex;gap:8px;align-items:center;padding:4px 0}.pBar input{flex:1;margin:0}.pBar button{width:76px;margin:0}
-#mini{position:fixed;bottom:105px;left:14px;width:68px;height:68px;border-radius:50%;border:3px solid #f6c945;overflow:hidden;display:none;z-index:40;cursor:pointer;box-shadow:0 0 18px #000}
-#mini img{width:100%;height:100%;object-fit:cover}
-#mini span{position:absolute;bottom:0;right:0;left:0;background:#000a;font-size:10px;text-align:center;padding:2px}
-.wTabs{display:flex;justify-content:space-around;font-size:19px;margin:14px 0}
-.wTabs span{padding:6px 10px;cursor:pointer;color:#aaa}.wTabs .on{color:#fff;border-bottom:3px solid #f6c945}
-.balanceCard{background:#211305;border:1px solid #6b4a12;border-radius:18px;padding:18px}
-.balanceNum{font-size:42px;color:#f6c945;font-weight:900;direction:ltr;text-align:left}
-.pill{background:#ffffff22;border-radius:25px;padding:8px 16px;font-size:14px;cursor:pointer}
-.payRow{position:relative}.hot{position:absolute;top:0;left:0;background:#f43f5e;color:#fff;padding:4px 14px;border-radius:0 0 14px 0;font-size:13px}
-.bar{height:10px;background:#333;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffe29a,#d4a017)}
-.shield{font-size:130px;text-align:center}
-.lvBadge{display:inline-block;padding:5px 16px;border-radius:20px;font-weight:bold;color:#fff}
-.hScroll{display:flex;gap:11px;overflow:auto;padding:6px 0}.hScroll .room{min-width:128px}
-.myRoom{display:flex;gap:12px;background:#211305;border:1px solid #6b4a12;border-radius:18px;padding:10px;cursor:pointer;align-items:center}
-.myRoom img.coverImg{width:118px;height:92px;border-radius:14px;object-fit:cover}
-.meHead{display:flex;gap:13px;align-items:center}
-.meHead img{width:86px;height:86px;border-radius:50%;border:4px solid #f6c945;object-fit:cover;box-shadow:0 0 18px #b8860b;cursor:pointer}
-.stats{display:flex;justify-content:space-around;text-align:center;margin:16px 0}
-.stats b{font-size:19px;display:block}.stats small{color:#ccc}
-.walletBanner{background:linear-gradient(135deg,#7c2d12,#d97706);border:1px solid #f6c945;border-radius:20px;padding:17px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.twoCards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0}
-.twoCards div{border-radius:18px;padding:16px;cursor:pointer;border:1px solid #8a6414}
-.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menuGrid .row{margin:0}
-#effect{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:60;pointer-events:none;background:radial-gradient(circle,rgba(246,201,69,.25),transparent 65%)}
-#effect .bigEmoji{font-size:150px;animation:pop 1.8s ease forwards;filter:drop-shadow(0 0 30px #f6c945)}
-#effect .fxBanner{background:linear-gradient(90deg,#7c2d12,#f43f5e,#d97706);border:2px solid #ffe29a;border-radius:30px;padding:11px 22px;font-weight:bold;animation:slideIn .5s ease;text-align:center}
-@keyframes pop{0%{transform:scale(.2) rotate(-14deg);opacity:0}35%{transform:scale(1.25) rotate(6deg);opacity:1}65%{transform:scale(1)}100%{transform:scale(1.05) translateY(-45px);opacity:0}}
-@keyframes slideIn{from{transform:translateX(110%)}to{transform:translateX(0)}}
-.presentBar{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:9px}
-.presentBar button{width:110px;margin:0}
-.qtyBox{background:#2a1a05;border:2px solid #f6c945;color:#fff;border-radius:25px;padding:11px 18px;font-weight:bold;cursor:pointer;white-space:nowrap}
-#qtyMenu{position:absolute;bottom:96px;left:16px;background:#241605;border:2px solid #f6c945;border-radius:16px;display:none;z-index:35;overflow:hidden;min-width:110px}
-#qtyMenu div{padding:13px 20px;text-align:center;cursor:pointer;font-weight:bold;border-bottom:1px solid #6b4a12}
-#qtyMenu div.on{background:linear-gradient(#ffe29a,#d4a017);color:#000}
-#recipients{display:flex;gap:10px;overflow-x:auto;align-items:center;padding:4px 2px;flex:1}
-.allBtn{background:#333;color:#aaa;border:2px solid #555;border-radius:25px;padding:9px 18px;font-weight:bold;cursor:pointer;white-space:nowrap}
-.allBtn.on{background:linear-gradient(#ffe29a,#d4a017);color:#000;border-color:#ffe29a;box-shadow:0 0 14px #d4a017}
-.recipient{text-align:center;cursor:pointer;opacity:.38;filter:grayscale(.7);transition:.2s;min-width:54px}
-.recipient img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:3px solid #555;display:block;margin:auto}
-.recipient small{font-size:11px}
-.recipient.on{opacity:1;filter:none}
-.recipient.on img{border-color:#f6c945;box-shadow:0 0 0 3px #f6c945,0 0 18px #f6c945}
-.coverWrap{position:relative;margin:-14px -14px 0}
-.coverWrap>img{width:100%;height:390px;object-fit:cover;object-position:top center;display:block}
-.editSquare{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:12px;background:#0009;border:1px solid #fff8;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
-.photoCount{position:absolute;top:70px;left:14px;background:#0008;border-radius:18px;padding:5px 12px;direction:ltr}
-.cpBanner{margin:16px 0;background:linear-gradient(90deg,#7e22ce,#ec4899);border:2px solid #f6c945;border-radius:22px;padding:12px;display:flex;justify-content:space-between;align-items:center}
-.cpBanner img{width:72px;height:72px;border-radius:50%;border:4px solid #f6c945;object-fit:cover}
-.statBox{background:#ffffff14;border:1px solid #ffffff33;border-radius:18px;padding:16px 4px}
-.photoGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.photoCell{position:relative;border-radius:16px;overflow:hidden;background:#2a2113;height:150px;cursor:pointer}
-.photoCell.big{grid-column:span 2;grid-row:span 2;height:310px}
-.photoCell img{width:100%;height:100%;object-fit:cover}
-.photoCell span{position:absolute;bottom:0;right:0;background:#f6c945;color:#000;font-size:13px;font-weight:bold;padding:5px 10px;border-radius:12px 0 0 0}
-.plusCell{display:flex;align-items:center;justify-content:center;font-size:44px;color:#888}
-.editRow{display:flex;justify-content:space-between;align-items:center;background:#241a0d;border-radius:16px;padding:16px;margin:12px 0;gap:10px}
-.editRow label{color:#bbb;white-space:nowrap}
-.editRow input,.editRow select{width:55%;margin:0;padding:10px;text-align:left}
-.gifBanner{background:linear-gradient(90deg,#ffe29a,#d4a017);color:#000;border-radius:14px;padding:14px;font-weight:bold;cursor:pointer}
-.copyBox{cursor:pointer;background:#2a1a05;border:1px solid #b8860b;border-radius:8px;padding:2px 7px}
-#checkin{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:70;display:none;align-items:center;justify-content:center;padding:10px}
-.checkCard{width:100%;max-width:300px;transform:scale(.78);background:linear-gradient(180deg,#3a2405,#140d05);border:3px solid #f6c945;border-radius:24px;padding:8px;text-align:center;box-shadow:0 0 35px #b8860b;max-height:94dvh;overflow:auto}
-.checkCard h2{color:#f6c945;margin:3px 0;font-size:16px}
-#checkBtn{padding:9px}
-.dayGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
-.day{background:#2a2113;border:2px solid #6b4a12;border-radius:13px;padding:4px 1px;position:relative}
-.day i{font-size:21px;font-style:normal;display:block;line-height:1.25}
-.day small{font-size:10px}
-.day b{position:absolute;top:0;right:0;background:#f6c945;color:#000;border-radius:0 11px 0 9px;padding:1px 7px;font-size:11px}
-.day.done{opacity:.75}.day.done:after{content:"✔";position:absolute;bottom:16px;right:0;left:0;color:#22c55e;font-size:15px;font-weight:900}
-.day.today{border-color:#ffe29a;box-shadow:0 0 16px #f6c945;background:#f6c94533}
-.day.wide{grid-column:span 4;display:flex;justify-content:space-around;align-items:center;padding-top:24px}
-.topTabs{display:flex;gap:22px;justify-content:flex-start;font-size:19px;margin:2px 0 12px;direction:rtl}.topTabs span{cursor:pointer;color:#aaa;padding-bottom:5px}.topTabs .on{color:#f6c945;border-bottom:3px solid #f6c945;font-weight:bold}#tabs{direction:rtl}
-.actWrap{display:flex;gap:10px;direction:rtl}.actSide{width:82px;text-align:center}.actSide div{padding:14px 2px;cursor:pointer;border-radius:14px}.actSide .on{background:linear-gradient(#7c2d12,#d97706)}.actMain{flex:1;min-width:0}
+.banner{height:100px;border-radius:16px;overflow:hidden;position:relative;border:1px solid #b8860b}.banner img{width:100%;height:100%;object-fit:cover}
+.banner div{position:absolute;inset:0;background:linear-gradient(0deg,#000c,transparent);display:flex;align-items:flex-end;padding:12px;font-size:18px;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.room{background:#1c1206;border:1px solid #7a5514;border-radius:14px;overflow:hidden;cursor:pointer}
+.room img{width:100%;height:80px;object-fit:cover}.room div{padding:8px}
+button{width:100%;background:linear-gradient(#ffe29a,#d4a017);border:0;padding:13px;border-radius:25px;font-weight:bold;margin:6px 0;cursor:pointer}
+input{width:100%;padding:14px;border-radius:25px;border:1px solid #7a5514;background:#1c1206;color:#fff;margin:7px 0}
+.row{display:flex;justify-content:space-between;align-items:center;background:#211305;border:1px solid #6b4a12;padding:13px;border-radius:16px;margin:9px 0}
+nav{position:fixed;bottom:0;right:0;left:0;background:#140d05;border-top:1px solid #8a6414;display:flex;justify-content:space-around;padding:10px 0;z-index:10}
+nav div{text-align:center;cursor:pointer}nav .sel{color:#f6c945;font-weight:bold}
+#room{padding:0;height:100dvh;display:none;flex-direction:column;background:radial-gradient(circle at 50% 0,#1b2a6b,#070b2e 60%,#04061c)}
+#room.active{display:flex}.roomTop{display:flex;justify-content:space-between;align-items:center;padding:12px}
+.circleBtn{width:44px;height:44px;border-radius:50%;background:#fff2;border:1px solid #fff4;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;text-align:center;padding:14px 12px;font-size:12px}
+.seat{width:58px;height:58px;margin:auto;border-radius:50%;border:3px solid #555;background:#0d1440;display:flex;align-items:center;justify-content:center;font-size:25px;cursor:pointer;overflow:hidden}
+.seat img{width:100%;height:100%;object-fit:cover}.seat.on{border-color:#f6c945}.seat.speaking{box-shadow:0 0 0 4px #22c55e,0 0 22px #22c55e}
+#chat{flex:1;overflow:auto;padding:10px 14px}.chat{background:#fff2;padding:8px 11px;border-radius:12px;margin:7px 0;width:fit-content;max-width:92%}
+.roomBar{display:flex;justify-content:space-around;align-items:center;padding:10px;background:#050823;border-top:1px solid #f6c94555}
+.roomBar div{width:48px;height:48px;border-radius:50%;background:#fff2;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+#micBtn{width:62px;height:62px;background:#333;border:2px solid #f6c945;font-size:29px}
+#toast{position:fixed;top:70px;right:15px;left:15px;background:linear-gradient(#ffe29a,#d4a017);color:#000;text-align:center;padding:14px;border-radius:16px;font-weight:bold;display:none;z-index:999}
+.sheet{position:fixed;bottom:0;right:0;left:0;background:#171106;border-top:2px solid #b8860b;border-radius:24px 24px 0 0;padding:18px;z-index:50;display:none;text-align:center}
+.sheet img{width:80px;height:80px;border-radius:50%;border:3px solid #f6c945;object-fit:cover}
 </style></head><body>
 <div id="toast"></div>
-<div id="effect"><div class="bigEmoji" id="fxEmoji">🎁</div><div class="fxBanner" id="fxText"></div></div>
-<div id="mini" onclick="enter(currentRoom)"><img src="https://i.pravatar.cc/150?img=47"><span>🎤 الروم</span></div>
-<div id="checkin"><div class="checkCard">
-<div style="font-size:29px">📅🎁</div>
-<h2>تسجيل الدخول هذا الأسبوع</h2>
-<p id="checkText" style="margin:3px;font-size:14px"></p>
-<div class="dayGrid" id="dayGrid"></div>
-<button id="checkBtn" onclick="claimCheckin()">تسجيل الحضور</button>
-<div style="font-size:21px;cursor:pointer;margin-top:2px" onclick="closeCheckin()">✕</div>
-</div></div>
-<header id="topbar"><div class="logo">👑Moga</div><div>
-<span class="icon" onclick="openSub('بحث 🔍','<input placeholder=ابحث_عن_غرفة oninput=searchRoom(this.value)><div id=sr></div>')">🔍</span>
-<span class="icon" onclick="enter('غرفتي')" title="الروم">🎙️</span>
-<span class="icon" onclick="openCheckin()" title="تسجيل الدخول">📅✔️</span>
-<span class="icon" onclick="openSub('الإشعارات 🔔','<div class=row><span>🎁 نورة بعتتلك وردة ذهبية</span></div>')">🔔</span>
-<span class="coin" onclick="wallet('gold')">🪙<b id="coins">1471940</b>＋</span></div></header>
+<header id="topbar"><div class="logo">👑 Moga</div><span class="coin">🪙 1,471,940</span></header>
+
 <section id="home" class="page active">
-<div class="topTabs"><span onclick="show('invite')">أنا</span><span class="on">حفلات</span><span onclick="show('activities')">الأنشطة 🔴</span></div>
-<div class="banner"><img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=900"><div>بطاقة VIP الذهبية 👑<small style="font-size:12px">وناسة تجمعنا في موجا</small></div></div>
-<div class="tabs" id="tabs"></div><h3 style="margin:6px 0">🔥 غرف مباشرة</h3><div class="grid" id="rooms"></div></section>
-<section id="activities" class="page">
-<div class="topTabs"><span onclick="show('invite')">أنا</span><span onclick="show('home')">حفلات</span><span class="on">الأنشطة 🔴</span></div>
-<div class="actWrap"><div class="actSide">
-<div class="on">🔥<br>Hot</div><div onclick="wallet('gold')">🪙<br>العملات والزخارف</div>
-<div onclick="vipPage(1)">👑<br>VIP</div><div onclick="levelPage()">🏅<br>مستخدم</div></div>
-<div class="actMain">
-<div class="banner" style="height:110px" onclick="wallet('gold')"><img src="https://images.unsplash.com/photo-1518895312742-9c2355c4a71e?w=900"><div>الشحن قوائد 🎁<small style="font-size:12px">قم بإيداع 1 دولار واحصل على حزمة بقيمة 30 دولاراً</small></div></div>
-<div class="banner" style="height:110px;margin-top:12px" onclick="wallet('gold')"><img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=900"><div>الكثير من الكونزات 🪙<small style="font-size:12px">يمكنك الحصول على كونزات من خلال تقديم الهدايا في الغرفة</small></div></div>
-<div class="banner" style="height:110px;margin-top:12px" onclick="toast('مكافآت العائلة الأسبوعية 👨‍👩‍👧')"><img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900"><div>مكافآت العائلة الأسبوعية<small style="font-size:12px">انضم إلى العائلة وقدم الهدايا</small></div></div>
-<div class="banner" style="height:110px;margin-top:12px" onclick="toast('أرسل هدية واسترد العملات 🎁')"><img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=900"><div>أرسل هدية واسترد العملات<small style="font-size:12px">هدايا استرداد العملات الفائقة متاحة الآن</small></div></div>
-</div></div></section>
-<section id="discover" class="page"><h2>اكتشاف</h2><div class="grid" id="cats"></div><h3>🏆 ترتيب اليوم</h3><div id="rank"></div></section>
+<div class="banner"><img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=900"><div>بطاقة VIP الذهبية 👑</div></div>
+<h3>🔥 غرف مباشرة</h3><div class="grid" id="rooms"></div>
+</section>
+
 <section id="invite" class="page">
-<div class="topTabs"><span class="on">أنا</span><span onclick="show('home')">حفلات</span><span onclick="show('activities')">الأنشطة 🔴</span></div>
-<h3>غرفتي</h3>
-<div class="myRoom" onclick="enter('غرفتي')"><img class="coverImg" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=500">
-<div style="flex:1"><b>مرحباً 🇪🇬</b><p>أبو فهد 👑</p><small>🎙️ 0</small></div></div>
+<h2>غرفتي</h2>
+<div class="row" onclick="enter('غرفتي')"><span>🎙️ مرحباً 🇪🇬<br><small id="ownerName">أبو فهد</small></span><b>دخول</b></div>
 <input id="rn" placeholder="اسم غرفتك الجديدة">
-<button onclick="enter(rn.value||'غرفتي')">🎤 إنشاء / دخول غرفتي</button>
-<h3>الزيارة الأخيرة ‹</h3><div class="hScroll" id="recent"></div>
-<h3>متابعتي</h3><p style="color:#aaa">غرفة الأعضاء</p>
-<div class="myRoom" onclick="enter('مرحباً بالأصدقاء المحترمين')"><img class="coverImg" src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=500">
-<div style="flex:1"><b>مرحباً بالأصدقاء المحترمين 🇪🇬</b><p>MSTER</p><small>🎙️ 0 &nbsp; <span class="lvBadge" style="background:#60a5fa">مجموعة العضوية 03</span></small></div></div>
+<button onclick="enter(rn.value.trim()||'غرفتي')">🎤 إنشاء / دخول غرفتي</button>
 </section>
-<section id="messages" class="page"><h2>قائمة الرسائل</h2><div id="msgs"></div></section>
+
 <section id="me" class="page">
-<div class="meHead"><img id="myAvatar" src="https://i.pravatar.cc/150?img=11" onclick="myProfile()">
-<div><h2 style="margin:2px"><span id="myNameEl">أبو فهد</span> 👑</h2>
-<p style="margin:3px;color:#ddd">UID: 728461905 <span class="copyBox" onclick="copyUID()">📋</span></p>
-<span class="lvBadge" style="background:#b45309;cursor:pointer" onclick="levelPage()">Lv.2 🛡️</span>
-<span class="lvBadge" style="background:#a855f7">Lv.6 💜</span></div></div>
-<div class="stats">
-<div onclick="toast('المتابعة: 128')"><b>128</b><small>متابعة</small></div>
-<div onclick="toast('المعجبين: 1.2k')"><b>1.2k</b><small>معجبين</small></div>
-<div onclick="toast('الكاريزما Lv.42')"><b>Lv.42</b><small>كاريزما</small></div></div>
-<div class="walletBanner" onclick="wallet('gold')"><span>👛 <b>محفظتي</b><br><small>عملات ذهبية والماس</small></span><b style="font-size:20px" id="coins2">1,471,940 🪙 ›</b></div>
-<div class="twoCards">
-<div style="background:linear-gradient(135deg,#451a03,#92400e)" onclick="vipPage(1)"><b style="color:#f6c945;font-size:20px">VIP1 👑</b><p>المظهر النبيل<br>اشراء أو تجديد ›</p></div>
-<div style="background:linear-gradient(135deg,#3b0764,#7e22ce)" onclick="levelPage()"><b style="font-size:20px">فئة الثروة 💜</b><p>Lv.2 🛡️<br>مستوى المستخدم ›</p></div></div>
-<div class="row" onclick="frames()"><span>🎨 مركز التخصيص</span><span>الإطارات والدخوليات ‹</span></div>
-<div class="row" onclick="levelPage()"><span>🏅 ميدالية الشرف</span><span>‹</span></div>
-<div class="menuGrid">
-<div class="row" onclick="toast('المتجر: ادخل غرفة وافتح الهدايا 🎁')"><span>🛍️ المتجر</span></div>
-<div class="row" onclick="openSub('عائلة 👨‍👩‍👧','<div class=row><span>👑 عائلة الملوك</span><b>Lv.20</b></div><button onclick=toast(تم_طلب_الانضمام)>طلب انضمام</button>')"><span>👨‍👩‍👧 عائلة</span></div>
-<div class="row" onclick="openSub('CP & صديق حميم 💞','<div class=row><span>💞 صديق حميم Lv.8</span><b>نورة</b></div><button onclick=toast(تم_إرسال_طلب_CP)>طلب CP</button>')"><span>💞 CP & صديق حميم</span></div>
-<div class="row" onclick="toast('تم نسخ رابط الدعوة 🔗')"><span>💰 دعوة الجدد للربح</span></div>
-<div class="row" onclick="openSub('الوكالة 🏢','<div class=row><span>💰 أرباح الشهر</span><b>8,400 💎</b></div><button onclick=toast(تم_طلب_السحب)>سحب</button>')"><span>🏢 الوكالة</span></div>
-<div class="row" onclick="openSub('الإعدادات ⚙️','<div class=row onclick=toast(الإشعارات_مفعلة)><span>🔔 الإشعارات</span><span>مفعلة</span></div>')"><span>⚙️ الإعدادات</span></div>
-</div></section>
-<section id="room" class="page">
-<div class="roomTop"><div style="display:flex;gap:7px">
-<div class="circleBtn" onclick="askExit()">✕</div>
-<div class="circleBtn" onclick="minimizeRoom()">⌄</div>
-<div class="circleBtn" onclick="toast('تم نسخ رابط الغرفة 🔗')">⤴</div>
-<div class="circleBtn" onclick="toast('تم إرسال البلاغ 🚩')">🚩</div></div>
-<div class="roomName"><span><b id="rt">مرحباً</b><br><small>ID:10065708</small></span><img src="https://i.pravatar.cc/100?img=47"></div></div>
-<div class="seats" id="seats"></div>
-<div class="chatTabs"><span class="on" onclick="setChatTab(this,'all')">جميع</span><span onclick="setChatTab(this,'chat')">محادثة</span></div>
-<div id="chat"><div class="chat">اعلان رسمي: يروج App للدردشة المتحضرة والأصدقاء، إذا كان اسم الغرفة والغطاء والمحتوى والتعليق يحتوي على ابتذال وإغراء وسياسة وما إلى ذلك، فستتم معاقبتك؛ احذر من السلوكيات الاحتيالية مثل تخزين القيمة وحماية سلامة الممتلكات وتجنب الخسائر؛ يقوم المفتشون بإجراء عمليات تفتيش عبر الإنترنت على مدار 24 ساعة</div>
-<div class="chat">إعلان الغرفة: مرحباً بكل الأصدقاء</div>
-<div class="chat">دخل الغرفة J E.E إنه لاعب جديد، هيا تفاعل معه.</div>
-<div class="chat" style="display:flex;gap:8px;align-items:flex-start"><img src="https://i.pravatar.cc/100?img=11" style="width:34px;height:34px;border-radius:50%"><span><b>أبو فهد</b> <span class="lvBadge" style="background:#b45309;padding:1px 8px;font-size:11px">Lv.2</span> <span class="lvBadge" style="background:#d4a017;color:#000;padding:1px 8px;font-size:11px">New</span><br>مساء الخير 🌹</span></div></div>
-<div class="roomBar"><div onclick="openSheet('toolSheet')">⊞</div><div class="big" onclick="openGifts()">🎁</div><div onclick="openSheet('gameSheet')">🎮</div><div onclick="openSheet('msgSheet')">✉️<span class="badge">13</span></div><div onclick="openSheet('textSheet')">💬</div></div>
+<div style="text-align:center"><img id="myAvatar" src="https://i.pravatar.cc/150?img=11" style="width:90px;height:90px;border-radius:50%;border:4px solid #f6c945;object-fit:cover">
+<h2 id="myNameEl">أبو فهد</h2></div>
+<div class="row"><span>👛 محفظتي</span><b>1,471,940 🪙</b></div>
+<button onclick="auth.signOut()">تسجيل الخروج</button>
 </section>
-<section id="sub" class="page"><button style="width:auto" onclick="history.back()">‹ رجوع</button><h2 id="subTitle"></h2><div id="subBody"></div></section>
-<div class="sheet" id="exitSheet"><h3 style="text-align:center">تخرج من الغرفة؟</h3>
-<button onclick="closeRoom()">✕ إغلاق الغرفة</button>
-<button onclick="minimizeRoom()">⌄ تصغير الغرفة</button>
-<button style="background:#333;color:#fff" onclick="closeSheets()">إلغاء، أكمل في الروم</button></div>
-<div class="sheet" id="textSheet"><span class="close" onclick="closeSheets()">✕</span><h3>💬 اكتب رسالة</h3><div class="emojis" id="emojis"></div><input id="msg" placeholder="اكتب هنا..."><button onclick="send()">إرسال</button></div>
-<div class="sheet" id="giftSheet"><span class="close" onclick="closeSheets()">✕</span>
-<div style="display:flex;align-items:center;gap:10px"><span class="allBtn" id="allBtn" onclick="toggleAll()">All</span><div id="recipients"></div></div>
-<div class="tabs" id="giftTabs"></div>
-<div class="g4" id="giftGrid"></div>
-<div id="qtyMenu"></div>
-<div class="presentBar"><span>🪙 <b id="coins3">1471940</b><br><span style="color:#f6c945;cursor:pointer" onclick="closeSheets();wallet('gold')">الشحن ‹</span></span>
-<span style="display:flex;gap:8px;align-items:center">
-<span class="qtyBox" id="qtyBox" onclick="toggleQty()">1 ▲</span>
-<button onclick="presentGift()">تقديم</button></span></div></div>
-<div class="sheet" id="gameSheet"><span class="close" onclick="closeSheets()">✕</span><h3>🎮 Game Ranking 🏆</h3><div class="tabs"><span class="on">All</span><span>Greedy</span><span>Slots</span><span>TeenPatti</span></div><div class="g4" id="gameGrid"></div></div>
-<div class="sheet" id="msgSheet"><span class="close" onclick="closeSheets()">✕</span><h3>قائمة الرسائل</h3><div id="roomMsgs"></div></div>
-<div class="sheet" id="toolSheet"><span class="close" onclick="closeSheets()">✕</span><h3>الأدوات الأساسية</h3><div class="g4" id="tools"></div></div>
+
+<section id="room" class="page">
+<div class="roomTop">
+<div class="circleBtn" onclick="leaveRoom()">✕</div>
+<div><b id="rt">غرفتي</b><br><small id="hostTxt"></small></div>
+<div class="circleBtn" onclick="toast('تم نسخ رابط الغرفة 🔗')">⤴</div>
+</div>
+<div class="seats" id="seats"></div>
+<div id="chat"><div class="chat">إعلان الغرفة: مرحباً بكل الأصدقاء 🌹</div></div>
+<div class="roomBar">
+<div onclick="openText()">💬</div>
+<div onclick="sendGift()">🎁</div>
+<div id="micBtn" onclick="toggleMic()">🎤</div>
+<div onclick="location.href='domino.html'">🎲</div>
+<div onclick="toast('الأدوات ⚙️')">⊞</div>
+</div>
+</section>
+
+<div class="sheet" id="personSheet">
+<img id="pImg"><h3 id="pName"></h3>
+<button id="downBtn" onclick="downPerson()">⬇️ تنزيل من المايك</button>
+<button id="kickBtn" onclick="kickPerson()" style="background:#dc2626;color:#fff">🚫 طرد من الروم</button>
+<button onclick="closeSheet()" style="background:#333;color:#fff">إلغاء</button>
+</div>
+
+<div class="sheet" id="textSheet">
+<h3>💬 اكتب رسالة</h3><input id="msg" placeholder="اكتب هنا...">
+<button onclick="sendMsg()">إرسال</button>
+<button onclick="closeSheet()" style="background:#333;color:#fff">إلغاء</button>
+</div>
+
 <nav id="bottom">
-<div class="sel" onclick="show('home',this)"><span class="nic">🎉</span><br>حفلات</div>
-<div onclick="show('discover',this)"><span class="nic">🧭</span><br>اكتشاف</div>
-<div onclick="show('invite',this)"><span class="nic">🎤</span><br>دعوة</div>
-<div onclick="show('messages',this)"><span class="nic">💬</span><br>رسالة</div>
-<div onclick="show('me',this)"><span class="nic">👤</span><br>أنا</div></nav>
-<script>
-let balance=1471940,diamonds=36780,last='home',seated=0,muted=false,bg=0,currentRoom='مرحباً',current='home',goingBack=false;
-let selectedGift=null,giftQty=1,bagCount=17,giftTab='هدايا';
-let savedProfile=JSON.parse(localStorage.getItem('mogaProfile')||'{}');
-let myName=savedProfile.name||'أبو فهد',myAvatarSrc=savedProfile.avatar||'https://i.pravatar.cc/150?img=11',myGender=savedProfile.gender||'شباب',myBirth=savedProfile.birth||'2001-01-01',myBio=savedProfile.bio||'';
-function persistProfile(){localStorage.setItem('mogaProfile',JSON.stringify({name:myName,avatar:myAvatarSrc,gender:myGender,birth:myBirth,bio:myBio}))}
-myNameEl.textContent=myName;myAvatar.src=myAvatarSrc;
-let MEMBERS=[["نورة",47],["سالم",33],["ليلى",44],["عمر",12],["سارة",26],["خالد",53],["ريم",31]];
-let selectedTo=new Set([0]);
-history.replaceState({page:'home'},'');
-function copyUID(){if(navigator.clipboard)navigator.clipboard.writeText('728461905');toast('تم نسخ UID: 728461905 📋')}
-function setChatTab(el,mode){document.querySelectorAll('.chatTabs span').forEach(s=>s.classList.remove('on'));el.classList.add('on');document.querySelectorAll('.giftMsg').forEach(g=>g.style.display=mode=='chat'?'none':'')}
-let REWARDS=[
-["🪙","x 500000",500000],["🪙","x 500000",500000],["🌙","x 3d",0],["🪙","x 500000",500000],
-["🪙","x 600000",600000],["🪙","x 500000",500000],["🪙","x 600000",600000]];
-function checkState(){
-let s=JSON.parse(localStorage.getItem('mogaCheck')||'{"day":0,"date":""}');
-let today=new Date().toDateString();
-if(s.date!=today&&s.day>=7)s.day=0;
-return s}
-function openCheckin(){
-let s=checkState(),today=new Date().toDateString(),claimedToday=s.date==today;
-checkText.textContent='لقد سجلت الحضور لمدة '+s.day+' يوم';
-dayGrid.innerHTML=REWARDS.map((r,i)=>{
-let cls=i<s.day?'done':(i==s.day&&!claimedToday?'today':'');
-let extra=i==5?'<div><i>🚙</i><small>x 1d</small></div>':'';
-let inner=i==6?`<b>7 مكافأة كبيرة</b><span><i>🪙</i><small>x 600000</small></span><span><i>⭕</i><small>x 3d</small></span><span><i>🏎️</i><small>x 3d</small></span>`
-:`<b>${i+1}</b>${extra}<i>${r[0]}</i><small>${r[1]}</small>`;
-return `<div class="day ${cls} ${i==6?'wide':''}">${inner}</div>`}).join('');
-checkBtn.textContent=claimedToday?'تم تسجيل الحضور ✔':'تسجيل الحضور';
-checkBtn.disabled=claimedToday;checkBtn.style.opacity=claimedToday?.55:1;
-document.getElementById('checkin').style.display='flex'}
-function closeCheckin(){document.getElementById('checkin').style.display='none'}
-function claimCheckin(){
-let s=checkState(),today=new Date().toDateString();
-if(s.date==today)return;
-let r=REWARDS[s.day];s.day++;s.date=today;
-localStorage.setItem('mogaCheck',JSON.stringify(s));
-if(r[2]){balance+=r[2];updateCoins()}
-openCheckin();toast('مكافأة اليوم '+s.day+': '+r[1]+' 🎁')}
-setTimeout(()=>{if(checkState().date!=new Date().toDateString())openCheckin()},700);
-let R=[["قهوة المساء","دردشة",1200,"photo-1495474472287-4d71bcdd2085"],["سهرة مصرية","غناء",980,"photo-1514525253161-7a46d19cd819"],["طرب أصيل","غناء",760,"photo-1511671782779-c97d3d27a1d4"],["ضحك ولعب","ألعاب",540,"photo-1529156069898-49953e39b3ac"],["تحدي الأغاني","ألعاب",620,"photo-1470225620780-dba8ba36b745"],["ليالي الخليج","غناء",890,"photo-1516450360452-9312f5e86fc7"],["سوالف آخر الليل","دردشة",430,"photo-1511632765486-a01980e01a18"],["مسابقة موجا","ألعاب",710,"photo-1511882150382-421056c89033"]];
-function roomCard(r){return `<div class="room" onclick="enter('${r[0]}')"><img src="https://images.unsplash.com/${r[3]}?w=600"><div><b>${r[0]}</b><p>👥 ${r[2]} 🔴 مباشر</p></div></div>`}
-function drawRooms(f="الكل"){rooms.innerHTML=R.filter(r=>f=="الكل"||r[1]==f).map(roomCard).join('')}
-tabs.innerHTML=["الكل","غناء","دردشة","ألعاب"].map((t,i)=>`<span class="${i?'':'on'}" onclick="document.querySelectorAll('#tabs span').forEach(s=>s.classList.remove('on'));this.classList.add('on');drawRooms('${t}')">${t}</span>`).join('');drawRooms();
-recent.innerHTML=R.slice(0,4).map(r=>`<div class="room" onclick="enter('${r[0]}')"><img src="https://images.unsplash.com/${r[3]}?w=400"><div><small>🎙️ ${r[2]}</small></div></div>`).join('');
-cats.innerHTML=[["غناء","🎤"],["دردشة","💬"],["ألعاب","🎮"],["تعارف","❤️"]].map(c=>`<div class="gift" onclick="category('${c[0]}','${c[1]}')"><i>${c[1]}</i><h3>${c[0]}</h3></div>`).join('');
-function category(name,icon){let list=R.filter(r=>r[1]==name);if(!list.length)list=R;openSub(icon+' '+name,'<div class="grid">'+list.map(roomCard).join('')+'</div>')}
-rank.innerHTML=[["أبو فهد",58,11],["نورة",52,47],["سالم",49,33]].map((u,i)=>`<div class="row" onclick="profile('${u[0]}',${u[2]})"><span>${["🥇","🥈","🥉"][i]} <img src="https://i.pravatar.cc/100?img=${u[2]}"> ${u[0]}</span><b>Lv.${u[1]}</b></div>`).join('');
-let M=[["المساعد","تهانينا، لقد وصل مستوى المستخدم إلى 2",5,"2"],["الاهلاوي ❤️","مش بتردي عليه ليه",60,"2"],["MSTER","Guardian value has reached 300000",32,""],["Admin 30","هذه الغرفة ممتعة للغاية",68,""],["نورة","مساء الخير 🌹",47,"3"]];
-function msgRow(m){return `<div class="row" onclick="privateChat('${m[0]}',${m[2]})"><span><img src="https://i.pravatar.cc/100?img=${m[2]}"> <b>${m[0]}</b> ${m[3]?'<span class=badge style=position:static>'+m[3]+'</span>':''}<br><small>${m[1]}</small></span><small>امس</small></div>`}
-msgs.innerHTML=M.map(msgRow).join('');roomMsgs.innerHTML=M.map(msgRow).join('');
-function drawSeats(){let labels=["مقدم الحدث","No.2","No.3","No.4","No.5","No.6","No.7","No.8"];
-seats.innerHTML=labels.map((l,i)=>{
-if(i==0)return `<div><div class="seat speaking" onclick="profile('نورة',47)"><img src="https://i.pravatar.cc/150?img=47"></div>${l}<br>💗 0</div>`;
-if(seated==i)return `<div><div class="seat" onclick="seated=0;drawSeats()"><img src="${myAvatarSrc}"></div>أنا ${muted?'🔇':'🎤'}<br>💗 0</div>`;
-let m=MEMBERS[i];
-if(m)return `<div><div class="seat" onclick="profile('${m[0]}',${m[1]})"><img src="https://i.pravatar.cc/150?img=${m[1]}"></div>${m[0]}<br>💗 0</div>`;
-return `<div><div class="seat" onclick="seated=${i};drawSeats();toast('قعدت على الكرسي 🎤')">🛋️</div>${l}<br>💗 0</div>`}).join('')}
-drawSeats();
-emojis.innerHTML=["😂","❤️","🌹","👏","🔥","😍","🎉","👑","💃","🕺"].map(e=>`<span onclick="msg.value+='${e}'">${e}</span>`).join('');
-let GIFTS={
-"هدايا":[["حقيبة الحظ","💰",600],["cat claw cup","🍹",600000],["Cloak girl","🧝‍♀️",1500000],["Luxury Airplane","✈️",1800000],["Birthday cake","🎂",810000],["Whale Star","💙",1620000],["وردة ذهبية","🌹",100],["تاج ملكي","👑",500]],
-"الأنشطة":[["حزمة 30 دولار","🎁",100],["صندوق الكنز","🧰",5000],["عجلة الحظ","🎡",10000],["نجمة النشاط","⭐",3000]],
-"هدايا الحظ Pro":[["Lucky Apple","🍎",100000],["Bunny Box","🐰",100000],["TOP1 framer","🏆",300000],["Crystal Ferris Wheel","🎡",300000],["Gold Lion Ring","🦁",200000],["Book of Love","📕",100000],["Peacock-feather Fan","🦚",50000],["Baby Angel","👼",30000],["Cherry Box","🍒",10000],["Love Sunglasses","🕶️",5000],["Wing Cao","🧢",3000],["Lion Mount","🦁",300000],["Carnival Mask","🎭",200000],["Lion Watch","⌚",100000],["Blue Magic Book","📘",50000],["Diamond Watch","💎",30000]],
-"هدايا الحظ":[["Galaxy Bow","🏹",300000],["manor","🏡",50000],["Pumpkin Carriage","🎃",100000],["Lamborghini","🏎️",100000],["Magical Cruise","🛥️",50000],["Trojan Horse","🎠",20000],["Premium Champagne","🍾",12000],["Magic Castle","🏰",12000]],
-"CP":[["Hello Lover","💙",1800000],["Flying kiss(girl)","❤️",2400000],["Flying kiss(boy)","💙",2400000],["Hug","🫂",1500000],["Ring and Rose","🌹",1080000],["A Transatlantic Romance","🚗",8100000],["Sorrow of Meng","💔",72000],["Crystal rose","🌹",7200],["Bubbles of Love","🫧",18000000],["KissKiss","💋",3000000],["MarryMe!","💍",18000000],["Nutcracker and Ballerina","🩰",15000000],["Watering with love","🧚",18000000],["Sweet rain of love","🌧️",24000000],["La La City","🌆",6000000],["Cupid and Lovers","💘",18000000]],
-"الدولة":[["Spain","🇪🇸",900],["France","🇫🇷",900],["Germany","🇩🇪",900],["Argentina","🇦🇷",900],["England","🇬🇧",900],["Indonesia","🇮🇩",900],["Vietnam","🇻🇳",900],["India","🇮🇳",900],["Bangladesh","🇧🇩",900],["Saudi Arabia","🇸🇦",900],["Cambodia","🇰🇭",900],["Pakistan","🇵🇰",900],["The UAE","🇦🇪",900],["The Philippines","🇵🇭",900],["Egypt","🇪🇬",900],["Turkey","🇹🇷",900]],
-"الشخصية":[["إطار ذهبي","🖼️",50000],["دخولية رياضية","🏎️",100000],["فقاعة دردشة","💬",20000],["لقب ملكي","🏷️",30000]],
-"درجة":[["درع برونزي","🛡️",1000],["درع فضي","🛡️",5000],["درع ذهبي","🛡️",20000],["تاج الدرجة","👑",50000]],
-"VIP":[["هدية VIP1","👑",15000],["هدية VIP3","👑",60000],["هدية VIP6","👑",500000],["ذئب VIP","🐺",250000]],
-"الحقيبة":[]};
-function drawRecipients(){
-recipients.innerHTML=MEMBERS.map((m,i)=>`<div class="recipient ${selectedTo.has(i)?'on':''}" onclick="toggleTo(${i})"><img src="https://i.pravatar.cc/150?img=${m[1]}"><small>${m[0]}</small></div>`).join('');
-allBtn.classList.toggle('on',selectedTo.size==MEMBERS.length)}
-function toggleTo(i){selectedTo.has(i)?selectedTo.delete(i):selectedTo.add(i);drawRecipients()}
-function toggleAll(){selectedTo=selectedTo.size==MEMBERS.length?new Set():new Set(MEMBERS.map((m,i)=>i));drawRecipients()}
-function openGifts(){giftQty=1;qtyBox.textContent='1 ▲';selectedTo=new Set([0]);drawRecipients();drawGiftTabs('هدايا');openSheet('giftSheet')}
-function drawGiftTabs(active){giftTab=active;
-giftTabs.innerHTML=Object.keys(GIFTS).map(t=>`<span class="${t==active?'on':''}" onclick="drawGiftTabs('${t}')">${t}</span>`).join('');
-selectedGift=null;document.getElementById('qtyMenu').style.display='none';
-if(active=='الحقيبة'){
-giftGrid.innerHTML=bagCount?`<div class="tile" onclick="selectGift(this,'cheer stick','🪄',0)"><i>🪄</i><small>cheer stick<br>🪙 360 x${bagCount}</small></div>`:'<p>الحقيبة فاضية 🎒</p>';
-}else{
-giftGrid.innerHTML=GIFTS[active].map(g=>`<div class="tile" onclick="selectGift(this,'${g[0]}','${g[1]}',${g[2]})"><i>${g[1]}</i><small>${g[0]}<br>🪙 ${g[2].toLocaleString()}</small></div>`).join('');
-}
-giftGrid.scrollTop=0}
-function selectGift(el,name,emoji,price){document.querySelectorAll('#giftGrid .tile').forEach(t=>t.classList.remove('sel'));el.classList.add('sel');selectedGift={name,emoji,price}}
-function toggleQty(){let m=document.getElementById('qtyMenu');
-m.innerHTML=[99,10,7,1].map(q=>`<div class="${q==giftQty?'on':''}" onclick="setQty(${q})">${q}</div>`).join('');
-m.style.display=m.style.display=='block'?'none':'block'}
-function setQty(q){giftQty=q;qtyBox.textContent=q+' ▲';document.getElementById('qtyMenu').style.display='none'}
-function presentGift(){
-if(!selectedTo.size)return toast('اختار مين تبعتله الأول 👤');
-if(!selectedGift)return toast('اختار هدية الأول 🎁');
-let names=[...selectedTo].map(i=>MEMBERS[i][0]).join(' و ');
-let total=selectedGift.price*giftQty*selectedTo.size;
-if(selectedGift.price==0){if(bagCount<giftQty*selectedTo.size)return toast('اللي في الحقيبة لا يكفي 🎒');bagCount-=giftQty*selectedTo.size}
-else{if(balance<total)return toast('عملاتك لا تكفي، اشحن 🪙');balance-=total;updateCoins()}
-closeSheets();
-chat.innerHTML+=`<div class="chat giftMsg">🎁 <b style="color:#f6c945">${myName}</b> أرسل ${selectedGift.emoji} ${selectedGift.name} x${giftQty} إلى ${names}</div>`;
-chat.scrollTop=chat.scrollHeight;
-fxEmoji.textContent=selectedGift.emoji;
-fxText.textContent=`${myName} أرسل ${selectedGift.name} x${giftQty} إلى ${names} 🎁`;
-let fx=document.getElementById('effect');fx.style.display='flex';
-fxEmoji.style.animation='none';void fxEmoji.offsetWidth;fxEmoji.style.animation='';
-setTimeout(()=>fx.style.display='none',1900)}
-gameGrid.innerHTML=[["Crazy 777","7️⃣"],["Lucky 77","🎡"],["FISH QUEST","🦈"],["Garo Gems","👹"],["Greedy Max","🥕"],["Olympus","⚡"],["Firestorm","🃏"],["fruit party","🍇"],["Pinata 2","🪅"],["Egypt Slots","👸"],["SuperACE","👑"],["Lucky Bag","💰"]].map(g=>`<div class="tile" onclick="play('${g[0]}')"><i>${g[1]}</i><small>${g[0]}</small></div>`).join('');
-tools.innerHTML=[["🔊","كتم","toggleMute()"],["🎛️","نمط الغرفة","toast('نمط الغرفة: صوتي 🎤')"],["✨","اخفاء التأثير","toast('تم اخفاء التأثيرات ✨')"],["👕","خلفية الغرفة","changeBg()"],["🛋️","طلب المايك","toast('تم طلب المايك ✋')"],["🔓","غرفة عامة","toast('الغرفة عامة 🔓')"],["🧮","العداد","toast('العداد: 16200+ 🪙')"],["💬","إعداد خطأ","toast('تم حفظ الإعداد 💬')"],["⚙️","اعدادات","toast('اعدادات الغرفة ⚙️')"],["⚠️","ابلاغ","toast('تم إرسال البلاغ ⚠️')"],["🏁","نشر النشاط","toast('تم نشر النشاط 🏁')"],["7️⃣","رقم الحظ","play('رقم الحظ')"],["🆚","مجموعة PK","toast('بدأ تحدي PK 🆚')"]].map(t=>`<div class="tool" onclick="${t[2]}"><div>${t[0]}</div><small>${t[1]}</small></div>`).join('');
-function show(id,el){closeSheets();if(id==current&&!goingBack)return;
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');
-if(id!='sub')last=id;current=id;
-document.body.classList.toggle('inRoom',id=='room');
-bottom.style.display=id=='room'?'none':'flex';topbar.style.display=id=='room'?'none':'flex';
-let idx={home:0,activities:0,discover:1,invite:2,messages:3,me:4}[id];
-if(idx!==undefined){document.querySelectorAll('nav>div').forEach((d,i)=>d.classList.toggle('sel',i==idx))}
-if(!goingBack)history.pushState({page:id},'');
-scrollTo(0,0)}
-let touchX=null,touchY=null;
-document.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;touchY=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{
-if(touchX===null)return;
-let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;
-touchX=null;
-if(Math.abs(dx)<70||Math.abs(dy)>60)return;
-let dir=dx<0?1:-1;
-if(document.getElementById('giftSheet').style.display=='block'){
-let keys=Object.keys(GIFTS),i=keys.indexOf(giftTab)+dir;
-if(i>=0&&i<keys.length)drawGiftTabs(keys[i]);
-return}
-let pages=['home','discover','invite','messages','me'],i=pages.indexOf(current);
-if(i<0)return;
-let n=i+dir;
-if(n>=0&&n<pages.length)show(pages[n]);
-},{passive:true});
-window.onpopstate=function(e){
-let open=document.querySelector('.sheet[style*="block"]');
-if(open){closeSheets();history.pushState({page:current},'');return}
-if(document.getElementById('checkin').style.display=='flex'){closeCheckin();history.pushState({page:current},'');return}
-if(current=='room'){history.pushState({page:'room'},'');askExit();return}
-goingBack=true;show((e.state&&e.state.page)||'home');goingBack=false};
-function askExit(){openSheet('exitSheet')}
-function minimizeRoom(){closeSheets();document.getElementById('mini').style.display='block';goingBack=true;show('home');goingBack=false;history.pushState({page:'home'},'');toast('الغرفة مصغرة، دوس على الفقاعة للرجوع ⌄')}
-function closeRoom(){closeSheets();seated=0;drawSeats();document.getElementById('mini').style.display='none';goingBack=true;show('home');goingBack=false;history.pushState({page:'home'},'');toast('تم إغلاق الغرفة ✕')}
-function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
-function enter(n){currentRoom=n;rt.textContent=n;document.getElementById('mini').style.display='none';show('room')}
-function toggleMute(){if(!seated)return toast('اقعد على كرسي الأول 🛋️');muted=!muted;drawSeats();toast(muted?'كتمت المايك 🔇':'فتحت المايك 🎤')}
-function changeBg(){let bgs=["radial-gradient(circle at 50% 0,#1b2a6b,#070b2e 60%,#04061c)","radial-gradient(circle at 50% 0,#6b1b4d,#2e071e 60%,#1c0412)","radial-gradient(circle at 50% 0,#6b4d1b,#2e1e07 60%,#1c1204)"];bg=(bg+1)%3;document.getElementById('room').style.background=bgs[bg];toast('اتغيرت خلفية الغرفة 👕')}
-function openSheet(id){closeSheets();document.getElementById(id).style.display='block'}
-function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.style.display='none');let q=document.getElementById('qtyMenu');if(q)q.style.display='none'}
-function send(){if(msg.value){chat.innerHTML+=`<div class="chat"><b style="color:#f6c945">${myName}:</b> ${msg.value}</div>`;msg.value='';closeSheets();chat.scrollTop=chat.scrollHeight}}
-function updateCoins(){coins.textContent=balance;coins2.textContent=balance.toLocaleString()+' 🪙 ›';coins3.textContent=balance}
-function play(n){let win=[0,0,100,300,1000][Math.floor(Math.random()*5)];balance+=win;updateCoins();toast(win?('🎉 كسبت '+win+' 🪙 في '+n):('حظ أوفر في '+n+' 🎮'))}
-function myProfile(){
-let age=new Date().getFullYear()-new Date(myBirth).getFullYear();
-openSub('',`
-<div class="coverWrap"><img src="${myAvatarSrc}">
-<div class="editSquare" onclick="personalInfo()">✏️</div>
-<div class="photoCount">1/3</div></div>
-<div class="cpBanner"><img src="https://i.pravatar.cc/150?img=47"><span style="font-size:44px">💍</span><img src="${myAvatarSrc}"></div>
-<div style="text-align:right">
-<span style="color:#22c55e">●</span> <b style="font-size:23px;color:#f6c945">${myName}</b>
-<span class="lvBadge" style="background:#ec4899">${age} ${myGender=='فتيات'?'♀':'♂'}</span>
-<span class="lvBadge" style="background:#b45309">LV.2 🛡️</span> 🇪🇬
-<p>UID:728461905 <span class="copyBox" onclick="copyUID()">📋</span></p>
-<span class="lvBadge" style="background:#d4a017;color:#000">New ⭐</span>
-<span class="lvBadge" style="background:#2563eb">العملاقة 💎</span><br><br>
-<span class="lvBadge" style="background:#3b82f6">مجموعة العضوية 03</span>
-<span class="lvBadge" style="background:#3b82f6">مجموعة العضوية 02</span></div>
-<div class="stats statBox">
-<div><b>1</b><small>متابعة</small></div>
-<div><b>2</b><small>معجبين</small></div>
-<div><b>2.9M</b><small>كاريزما</small></div></div>
-<p style="color:#ccc">${myBio||'هذا الشخص كسول جدًا ولم يكتب أي شيء'}</p>
-<div class="wTabs"><span class="on">حولي</span><span onclick="toast('الحالات: لا توجد حالة')">الحالات</span><span onclick="toast('علاقة CP: نورة 💞')">علاقة</span></div>
-<div class="row" onclick="toast('عائلتي: أحلى الأصدقاء')"><span>عائلتي</span><span>‹</span></div>
-<div style="background:linear-gradient(135deg,#134e4a,#0f766e);border:2px solid #a5f3fc;border-radius:18px;padding:20px;text-align:center;cursor:pointer" onclick="toast('أحلى الأصدقاء 2/40')">
-<b style="font-size:21px">أحلى الأصدقاء 💎</b><p>👤 2/40</p></div>
-<div class="row" onclick="levelPage()"><span>ميدالية الشرف</span><span>‹</span></div>
-<p style="text-align:center;color:#aaa;font-size:19px">📦<br>لا توجد ميدالية</p>
-<div class="row" onclick="frames()"><span>سيارة فاخرة (1)</span><span>‹</span></div>
-<div class="tile" style="height:110px" onclick="frames()"><i>🏎️</i><small>سيارة ذهبية</small></div>
-<div class="row" onclick="frames()"><span>أغطية الرأس (3)</span><span>‹</span></div>
-<div class="g4" style="grid-template-columns:repeat(3,1fr)">
-<div class="tile"><i>👑</i><small>إطار بنفسجي</small></div>
-<div class="tile"><i>👑</i><small>إطار ذهبي</small></div>
-<div class="tile"><i>👑</i><small>إطار ألماسي</small></div></div>`)}
-function personalInfo(){
-openSub('معلومات شخصية',`
-<div class="photoGrid">
-<div class="photoCell big" onclick="toast('صورة الغلاف')"><img src="${myAvatarSrc}"><span>صورة الغلاف</span></div>
-<div class="photoCell" onclick="toast('صور الحياة اليومية')"><img src="https://i.pravatar.cc/300?img=32"><span>صور الحياة اليومية</span></div>
-<div class="photoCell" onclick="toast('صور السفر')"><img src="https://i.pravatar.cc/300?img=45"><span>صور السفر</span></div>
-<div class="photoCell plusCell" onclick="addPhoto(this)">+</div>
-<div class="photoCell plusCell" onclick="addPhoto(this)">+</div>
-<div class="photoCell plusCell" onclick="addPhoto(this)">+</div></div>
-<p style="color:#bbb;margin-top:20px">ملف اساسي</p>
-<div class="editRow" onclick="editProfile()" style="cursor:pointer">
-<span style="font-size:24px">‹</span>
-<span style="flex:1"><b>${myName} ${new Date().getFullYear()-new Date(myBirth).getFullYear()}</b>
-<p style="color:#bbb">${myBio||'هذا الشخص كسول جدًا ولم يكتب أي شيء'}</p></span>
-<img class="av" style="width:66px;height:66px" src="${myAvatarSrc}"></div>`)}
-function addPhoto(el){let inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-inp.onchange=()=>{let r=new FileReader();r.onload=e=>{el.innerHTML='<img src="'+e.target.result+'">';el.classList.remove('plusCell');toast('تمت إضافة الصورة 📷')};r.readAsDataURL(inp.files[0])};inp.click()}
-function editProfile(){
-openSub('تحرير الملف الشخصي',`
-<div class="editRow"><span style="font-size:24px">‹</span>
-<img class="av" id="editAvatar" style="width:74px;height:74px;cursor:pointer" src="${myAvatarSrc}" onclick="changeAvatar()">
-<label>تغيير الصورة الرمزية</label></div>
-<div class="gifBanner" onclick="vipPage(5)">📢 بعد الترقية إلى VIP 5، يمكنك تكوين صورة GIF الرمزية &nbsp; ‹</div>
-<div class="editRow"><input id="nameInput" value="${myName}"><label>الاسم المستعار</label></div>
-<div class="editRow"><select id="genderInput">
-<option ${myGender=='شباب'?'selected':''}>شباب</option>
-<option ${myGender=='فتيات'?'selected':''}>فتيات</option></select><label>جنس</label></div>
-<div class="editRow"><input type="date" id="birthInput" value="${myBirth}"><label>عيد الميلاد</label></div>
-<div class="editRow"><input id="bioInput" value="${myBio}" placeholder="لم تملأ بعد"><label>السيرة الذاتية</label></div>
-<button onclick="saveProfile()">حفظ</button>`)}
-function changeAvatar(){let inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-inp.onchange=()=>{let r=new FileReader();r.onload=e=>{myAvatarSrc=e.target.result;persistProfile();document.getElementById('editAvatar').src=myAvatarSrc;document.getElementById('myAvatar').src=myAvatarSrc;drawSeats();toast('اتغيرت الصورة 📷')};r.readAsDataURL(inp.files[0])};inp.click()}
-function saveProfile(){
-myName=nameInput.value||myName;myGender=genderInput.value;myBirth=birthInput.value||myBirth;myBio=bioInput.value;persistProfile();
-myNameEl.textContent=myName;toast('تم حفظ الملف الشخصي ✅');myProfile()}
-function wallet(tab){
-let head=`<div class="wTabs"><span class="${tab=='diamond'?'on':''}" onclick="wallet('diamond')">الماس</span><span class="${tab=='gold'?'on':''}" onclick="wallet('gold')">عملة ذهبية</span></div>`;
-if(tab=='gold'){
-let pays=[["🐵 وكيل الشحن الرسمي Yolaa","أفضل خصم"],["G Pay &nbsp; Google Pay pro",""],["💳 Visa/Master Card",""],["↗️ FawryPay OTC",""],["↗️ FawryPay محفظة",""],["G Pay &nbsp; Google Pay",""]];
-openSub('محفظة',head+`
-<div class="balanceCard"><div style="display:flex;justify-content:space-between"><span>🪙 رصيد:</span><span class="pill" onclick="toast('سجل الشحن: آخر شحنة 100,000 🪙')">سجل الشحن</span></div>
-<div class="balanceNum">${balance.toLocaleString()}</div></div>
-<div class="banner" style="height:90px;margin:14px 0"><img src="https://images.unsplash.com/photo-1518895312742-9c2355c4a71e?w=900"><div style="font-size:17px">قم بإيداع 1 دولار واحصل على حزمة هدايا بقيمة 30 دولاراً 🎁</div></div>
-<div style="display:flex;justify-content:space-between;align-items:center"><span>طريقة الشحن</span><span class="pill">🇪🇬 📍</span></div>
-`+pays.map(p=>`<div class="row payRow" onclick="charge()">${p[1]?'<span class="hot">'+p[1]+'</span>':''}<span>${p[0]}</span></div>`).join(''));
-}else{
-let ex=[[121500,405000],[627750,2025000],[1275750,4050000],[6480000,20250000],[13162500,40500000]];
-openSub('محفظة',head+`
-<div class="balanceCard"><div style="display:flex;justify-content:space-between"><span>💎 رصيد:</span><span class="pill" onclick="toast('سجل الماس: آخر تحويل 36,780 💎')">سجل الماس</span></div>
-<div class="balanceNum">${diamonds.toLocaleString()}</div></div>
-<p style="color:#aaa">استبدل الماس بعملات ذهبية:</p>
-`+ex.map(x=>`<div class="row" onclick="exchange(${x[0]},${x[1]})"><span>🪙 ${x[0].toLocaleString()}</span><span class="pill">💎 ${x[1].toLocaleString()}</span></div>`).join(''));
-}}
-function charge(){balance+=100000;updateCoins();wallet('gold');toast('تم شحن 100,000 🪙 تجريبيا')}
-function exchange(coinsAmt,diaAmt){if(diamonds<diaAmt)return toast('الماس لا يكفي 💎');diamonds-=diaAmt;balance+=coinsAmt;updateCoins();wallet('diamond');toast('تم الاستبدال 🪙')}
-function levelPage(){openSub('مستوى المستخدم',`
-<div class="shield">🛡️</div>
-<div style="text-align:center"><img class="av" style="width:64px;height:64px" src="${myAvatarSrc}"><h3>${myName}</h3>
-<span class="lvBadge" style="background:#b45309">Lv.2 🛡️</span>
-<p><span class="pill">3124.4k/4320k</span></p>
-<div class="bar"><i style="width:72%"></i></div>
-<p>Lv.3 &nbsp; لا تزال بحاجة إلى 1195560 نقطة خبرة للترقية إلى المستوى التالي.</p></div>
-<div class="row" onclick="toast('حقق Lv.5 لتحصل على المكافأة 🎁')"><span>تحقيق المستوى <b style="color:#f6c945">lv.5</b> للحصول على المكافأة</span><span>ترقية الحساب ‹</span></div>
-<h3>حزمة المكافآت لكل مستوى</h3>
-<p style="color:#ddd">يمكنك الحصول عليه عند الترقية، ويمكنك الحصول عليه إذا قمت بتسجيل الدخول كل شهر.</p>
-<div class="g4">
-<div class="tile"><i>🪙</i><small>كونزات<br>x540,000</small></div>
-<div class="tile"><i>🆔</i><small>بطاقة ايدي<br>x5d</small></div>
-<div class="tile"><i>🏍️</i><small>Upgrade<br>x5d</small></div>
-<div class="tile"><i>⭕</i><small>Lv.5<br>x5d</small></div></div>
-<h3>أيقونات المستوى</h3>
-<div style="display:flex;gap:8px;overflow:auto">
-<span class="lvBadge" style="background:#b45309">Lv.1 🛡️</span>
-<span class="lvBadge" style="background:#3b82f6">Lv.10 🛡️</span>
-<span class="lvBadge" style="background:#a855f7">Lv.20 🛡️</span>
-<span class="lvBadge" style="background:#22c55e">Lv.30 🛡️</span>
-<span class="lvBadge" style="background:#f97316">Lv.40 🛡️</span></div>
-<p style="color:#aaa">⭐ Lv.1~9 &nbsp; ⭐ Lv.10~19 &nbsp; ⭐ Lv.20~29 &nbsp; ⭐ Lv.30~39</p>
-<h3>ميدالية الإنجاز 🏅</h3>
-<div class="row"><span>🏅 ميدالية أول هدية</span><b>تم</b></div>
-<div class="row"><span>🏅 ميدالية أول غرفة</span><b>تم</b></div>`)}
-function vipPage(n){let prices=[15,30,60,120,250,500];
-openSub('VIP',`
-<div class="wTabs" style="font-size:16px">${[1,2,3,4,5,6].map(i=>`<span class="${i==n?'on':''}" onclick="vipPage(${i})">VIP${i}</span>`).join('')}</div>
-<div style="text-align:center;background:radial-gradient(circle,#7c2d12,#1c0a02);border:1px solid #b8860b;border-radius:20px;padding:22px">
-<div style="font-size:105px">🐺</div><h1 style="color:#f6c945;margin:4px">VIP${n}</h1></div>
-<h3 style="text-align:center;color:#f6c945">المظهر النبيل ${6+n}/14</h3>
-<div class="grid" style="grid-template-columns:repeat(3,1fr)">
-<div class="tile"><i>💬</i><small>فقاعة الدردشة</small></div>
-<div class="tile"><i>⭕</i><small>إطار الصورة الشخصية الحصري</small></div>
-<div class="tile"><i>🏷️</i><small>لقب VIP</small></div>
-<div class="tile"><i>🚗</i><small>دخولية VIP</small></div>
-<div class="tile"><i>🎁</i><small>هدية VIP</small></div>
-<div class="tile"><i>👑</i><small>شارة VIP</small></div></div>
-<p style="color:#f6c945;text-align:center">يمكن ل VIP${n} الحصول على إجمالي ${(n*270000).toLocaleString()} عملات ذهبية إضافية عن طريق تسجيل الدخول لمدة 30 يوماً</p>
-<div style="display:flex;gap:12px;align-items:center"><b style="color:#f6c945">$${prices[n-1]}/30 days</b><button onclick="toast('تم شراء VIP${n} تجريبيا 👑')">اشراء</button></div>`)}
-function frames(){openSub('الإطارات والدخوليات 🖼️',['إطار التاج الذهبي 👑','دخولية السيارة الرياضية 🏎️','إطار الألماس 💎'].map(x=>`<div class="row" onclick="toast('تم تجهيز: ${x}')"><span>${x}</span><b>استخدام</b></div>`).join(''))}
-function profile(n,img){openSub(n,`<div style="text-align:center"><img class="av" src="https://i.pravatar.cc/150?img=${img}"><h3>${n} ✔️</h3><p style="color:#f6c945">الثراء Lv.50 | الجاذبية Lv.45</p></div><button onclick="privateChat('${n}',${img})">💬 مراسلة</button><button onclick="toast('تمت المتابعة ❤️')">❤️ متابعة</button>`)}
-function privateChat(n,img){img=img||47;openSub('دردشة خاصة',`
-<div class="pHead"><img src="https://i.pravatar.cc/150?img=${img}"><span><b>${n}</b><br><small style="color:#22c55e">● متصل الآن</small></span></div>
-<div id="pc"><div class="bubble them">أهلا بيك في موجا 🌹</div><div class="bubble them">عامل ايه؟</div></div>
-<div class="emojis">${["😂","❤️","🌹","👏","🔥","😍"].map(e=>`<span onclick="pm.value+='${e}'">${e}</span>`).join('')}</div>
-<div class="pBar"><input id="pm" placeholder="اكتب رسالة..."><button onclick="sendPrivate()">إرسال</button></div>`)}
-function sendPrivate(){if(!pm.value)return;pc.innerHTML+=`<div class="bubble mine">${pm.value}</div>`;pm.value='';scrollTo(0,99999);
-setTimeout(()=>{pc.innerHTML+=`<div class="bubble them">${["تمام الحمد لله 😍","ادخل الروم بسرعة 🎤","بعتلك هدية 🎁","😂😂😂"][Math.floor(Math.random()*4)]}</div>`;scrollTo(0,99999)},900)}
-function searchRoom(v){sr.innerHTML=R.filter(r=>r[0].includes(v)).map(r=>`<div class="row" onclick="enter('${r[0]}')"><span>🎤 ${r[0]}</span><b>دخول</b></div>`).join('')}
-function openSub(t,b){subTitle.textContent=t;subBody.innerHTML=b;show('sub')}
-</script></body></html>
-<script>
-let b=document.createElement('div');
-b.textContent='🎲';
-b.style.cssText='position:fixed;bottom:95px;left:14px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle,#fff0b3,#d4a017);display:flex;align-items:center;justify-content:center;font-size:30px;z-index:9999;box-shadow:0 0 18px #d4a017;cursor:pointer';
-b.onclick=()=>location.href='domino.html';
-document.body.appendChild(b);
-</script>
-<script>
-let done=false;
-setInterval(()=>{
-if(done)return;
-let leaf=[...document.querySelectorAll('*')].find(e=>e.children.length==0&&e.textContent.trim()=='Crazy 777');
-if(!leaf)return;
-let card=leaf;
-while(card.parentElement&&card.parentElement.children.length<4)card=card.parentElement;
-let grid=card.parentElement;
-if(!grid||grid.children.length<4)return;
-let c=document.createElement('div');
-c.innerHTML='<div style="font-size:44px">🎲</div><div>Domino</div>';
-c.style.cssText='background:#211305;border:2px solid #b8860b;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 4px;color:#fff;cursor:pointer;text-align:center';
-c.onclick=()=>location.href='domino.html';
-grid.insertBefore(c,grid.firstChild);
-done=true;
-},500);
-</script>
+<div class="sel" onclick="show('home',this)">🎉<br>حفلات</div>
+<div onclick="show('invite',this)">🎤<br>دعوة</div>
+<div onclick="show('me',this)">👤<br>أنا</div>
+</nav>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-firebase.initializeApp({
-  apiKey:"AIzaSyASrH125_ADOvri6V5foszcmo7CyCvsA64",
-  authDomain:"moga-a4ae9.firebaseapp.com",
-  databaseURL:"https://moga-a4ae9-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId:"moga-a4ae9",
-  storageBucket:"moga-a4ae9.firebasestorage.app",
-  messagingSenderId:"1083251979053",
-  appId:"1:1083251979053:web:9264d3601c0efb6c60d9a4"
-});
-const auth=firebase.auth(), db=firebase.database();
-let ME=null, myStream=null, peers={}, micOn=false, roomRef=null;
+firebase.initializeApp({apiKey:"AIzaSyASrH125_ADOvri6V5foszcmo7CyCvsA64",authDomain:"moga-a4ae9.firebaseapp.com",databaseURL:"https://moga-a4ae9-default-rtdb.europe-west1.firebasedatabase.app",projectId:"moga-a4ae9",storageBucket:"moga-a4ae9.firebasestorage.app",messagingSenderId:"1083251979053",appId:"1:1083251979053:web:9264d3601c0efb6c60d9a4"});
+const auth=firebase.auth(),db=firebase.database();
+let ME=null,myName='أبو فهد',myPhoto='https://i.pravatar.cc/150?img=11';
+let currentRoom='غرفتي',users={},hostId=null,selectedUid=null;
+let myStream=null,peers={},micOn=false,voiceJoined=false;
+
+let R=[["قهوة المساء","photo-1495474472287-4d71bcdd2085"],["سهرة مصرية","photo-1514525253161-7a46d19cd819"],["طرب أصيل","photo-1511671782779-c97d3d27a1d4"],["ضحك ولعب","photo-1529156069898-49953e39b3ac"],["غرفتي","photo-1511632765486-a01980e01a18"],["ليالي الخليج","photo-1516450360452-9312f5e86fc7"]];
+rooms.innerHTML=R.map(r=>`<div class="room" onclick="enter('${r[0]}')"><img src="https://images.unsplash.com/${r[1]}?w=600"><div><b>${r[0]}</b><p>🔴 مباشر</p></div></div>`).join('');
+
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2300)}
+function show(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');
+bottom.style.display=id=='room'?'none':'flex';topbar.style.display=id=='room'?'none':'flex';
+if(el){document.querySelectorAll('nav div').forEach(d=>d.classList.remove('sel'));el.classList.add('sel')}}
+function roomId(){return encodeURIComponent(currentRoom).replace(/%/g,'_')}
+function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>s.style.display='none')}
 
 let box=document.createElement('div');
-box.style.cssText='position:fixed;inset:0;background:#090503;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;direction:rtl';
-box.innerHTML=`<div style="font-size:44px">👑</div><h1 style="color:#f6c945;margin:6px">Moga</h1>
+box.style.cssText='position:fixed;inset:0;background:#090503;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px';
+box.innerHTML=`<div style="font-size:44px">👑</div><h1 style="color:#f6c945">Moga</h1>
+<button id="googleBtn" style="max-width:340px;background:#fff;color:#000">الدخول بجوجل G</button>
 <input id="em" type="email" placeholder="الإيميل" style="max-width:340px">
 <input id="pw" type="password" placeholder="كلمة السر" style="max-width:340px">
 <button id="loginBtn" style="max-width:340px">دخول</button>
 <button id="regBtn" style="max-width:340px;background:#2a1a05;color:#f6c945;border:1px solid #b8860b">حساب جديد</button>
 <p id="authMsg" style="color:#f87171"></p>`;
 document.body.appendChild(box);
-
-function authErr(e){authMsg.textContent=
- e.code=='auth/email-already-in-use'?'الإيميل ده مسجل، دوس دخول':
- e.code=='auth/invalid-credential'?'الإيميل أو كلمة السر غلط':
- e.code=='auth/weak-password'?'كلمة السر قصيرة، 6 حروف على الأقل':
- e.code=='auth/invalid-email'?'اكتب إيميل صح':'حصلت مشكلة، جرب تاني'}
+function authErr(e){authMsg.textContent=e.code=='auth/email-already-in-use'?'الإيميل مسجل، دوس دخول':e.code=='auth/invalid-credential'?'الإيميل أو كلمة السر غلط':e.code=='auth/weak-password'?'كلمة السر 6 حروف على الأقل':e.code=='auth/unauthorized-domain'?'الدومين مش مسموح في Firebase':'حصلت مشكلة، جرب تاني'}
+googleBtn.onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(authErr);
 loginBtn.onclick=()=>auth.signInWithEmailAndPassword(em.value.trim(),pw.value).catch(authErr);
 regBtn.onclick=()=>auth.createUserWithEmailAndPassword(em.value.trim(),pw.value).catch(authErr);
+auth.onAuthStateChanged(u=>{ME=u;box.style.display=u?'none':'flex';
+if(u){myName=u.displayName||(u.email?u.email.split('@')[0]:'مستخدم موجا');if(u.photoURL)myPhoto=u.photoURL;
+myNameEl.textContent=myName;ownerName.textContent=myName;myAvatar.src=myPhoto;
+db.ref('presence/'+u.uid).set({name:myName,online:true});db.ref('presence/'+u.uid).onDisconnect().remove()}});
 
-auth.onAuthStateChanged(u=>{
- ME=u;
- box.style.display=u?'none':'flex';
- if(u){myName=u.email.split('@')[0];myNameEl.textContent=myName;
-  db.ref('presence/'+u.uid).set({name:myName,online:true});
-  db.ref('presence/'+u.uid).onDisconnect().remove();}
-});
+function drawSeats(){
+let list=Object.entries(users).slice(0,8);
+seats.innerHTML=Array.from({length:8},(_,i)=>{
+let item=list[i];
+if(!item)return `<div><div class="seat">🛋️</div>No.${i+1}<br><small>فاضي</small></div>`;
+let uid=item[0],u=item[1];
+return `<div><div class="seat on ${u.mic?'speaking':''}" onclick="personClick('${uid}')"><img src="${u.photo||'https://i.pravatar.cc/150?img=11'}"></div>${uid==hostId?'👑 ':''}${u.name||'مستخدم'}<br><small>${u.mic?'🎤 المايك مفتوح':'🔇 ساكت'}</small></div>`}).join('');
+hostTxt.textContent=hostId==ME?.uid?'انت صاحب الروم 👑':'';
+}
+drawSeats();
 
-let micBtn=document.createElement('div');
-micBtn.textContent='🎤';
-micBtn.style.cssText='position:fixed;bottom:95px;right:14px;width:58px;height:58px;border-radius:50%;background:#333;color:#fff;display:none;align-items:center;justify-content:center;font-size:28px;z-index:9999;cursor:pointer;border:2px solid #f6c945';
-document.body.appendChild(micBtn);
-setInterval(()=>{micBtn.style.display=
- document.getElementById('room').classList.contains('active')?'flex':'none'},500);
+async function enter(name){
+if(!ME)return toast('سجل دخول الأول');
+currentRoom=name;rt.textContent=name;show('room');
+let base=db.ref('rooms/'+roomId());
+let hs=await base.child('host').once('value');
+if(!hs.val())await base.child('host').set(ME.uid);
+base.child('host').on('value',s=>{hostId=s.val();drawSeats()});
+await base.child('kicked/'+ME.uid).remove();
+await base.child('roomUsers/'+ME.uid).set({name:myName,photo:myPhoto,mic:false});
+base.child('roomUsers/'+ME.uid).onDisconnect().remove();
+base.child('roomUsers').on('value',s=>{users=s.val()||{};drawSeats()});
+base.child('kicked/'+ME.uid).on('value',s=>{if(s.val()){toast('صاحب الروم طردك 🚫');leaveRoom(true)}});
+base.child('down/'+ME.uid).on('value',async s=>{
+if(s.val()&&micOn){micOn=false;if(myStream)myStream.getAudioTracks()[0].enabled=false;
+micBtn.style.background='#333';await base.child('roomUsers/'+ME.uid+'/mic').set(false);
+await base.child('down/'+ME.uid).remove();toast('صاحب الروم نزلك من المايك ⬇️')}});
+toast('دخلت '+name+' 🎤');
+}
+function personClick(uid){
+if(uid==ME.uid)return toast('ده انت 😄');
+if(hostId!=ME.uid)return toast(users[uid].name);
+selectedUid=uid;pName.textContent=users[uid].name;pImg.src=users[uid].photo||'https://i.pravatar.cc/150?img=11';
+personSheet.style.display='block';
+}
+async function downPerson(){await db.ref('rooms/'+roomId()+'/down/'+selectedUid).set(true);closeSheet();toast('نزلته من المايك ⬇️')}
+async function kickPerson(){
+await db.ref('rooms/'+roomId()+'/kicked/'+selectedUid).set(true);
+await db.ref('rooms/'+roomId()+'/roomUsers/'+selectedUid).remove();
+await db.ref('rooms/'+roomId()+'/peers/'+selectedUid).remove();
+closeSheet();toast('طردته من الروم 🚫')}
 
-function roomId(){return encodeURIComponent(currentRoom).replace(/%/g,'_')}
 async function joinVoice(){
- myStream=await navigator.mediaDevices.getUserMedia({audio:true});
- roomRef=db.ref('rooms/'+roomId()+'/peers');
- let snap=await roomRef.once('value');
- let others=Object.keys(snap.val()||{}).filter(id=>id!=ME.uid);
- if(others.length>=6){toast('الغرفة كملت 6 متكلمين');return false}
- await roomRef.child(ME.uid).set({name:myName});
- roomRef.child(ME.uid).onDisconnect().remove();
- others.forEach(id=>callPeer(id,true));
- roomRef.on('child_added',s=>{if(s.key!=ME.uid&&!peers[s.key])callPeer(s.key,false)});
- roomRef.on('child_removed',s=>{if(peers[s.key]){peers[s.key].close();delete peers[s.key]}});
- db.ref('rooms/'+roomId()+'/signals/'+ME.uid).on('child_added',async s=>{
-  let m=s.val();s.ref.remove();
-  let pc=peers[m.from]||callPeer(m.from,false);
-  if(m.type=='offer'){await pc.setRemoteDescription(m.sdp);
-   let a=await pc.createAnswer();await pc.setLocalDescription(a);
-   sendSig(m.from,{type:'answer',sdp:a});}
-  if(m.type=='answer')await pc.setRemoteDescription(m.sdp);
-  if(m.type=='ice'&&m.candidate)pc.addIceCandidate(m.candidate).catch(()=>{});
- });
- return true;
+myStream=await navigator.mediaDevices.getUserMedia({audio:true});
+let ref=db.ref('rooms/'+roomId()+'/peers');
+let snap=await ref.once('value');
+let others=Object.keys(snap.val()||{}).filter(id=>id!=ME.uid);
+await ref.child(ME.uid).set({name:myName});ref.child(ME.uid).onDisconnect().remove();
+others.forEach(id=>callPeer(id,true));
+ref.on('child_added',s=>{if(s.key!=ME.uid&&!peers[s.key])callPeer(s.key,false)});
+ref.on('child_removed',s=>{if(peers[s.key]){peers[s.key].close();delete peers[s.key]}});
+db.ref('rooms/'+roomId()+'/signals/'+ME.uid).on('child_added',async s=>{
+let m=s.val();s.ref.remove();let pc=peers[m.from]||callPeer(m.from,false);
+if(m.type=='offer'){await pc.setRemoteDescription(m.sdp);let a=await pc.createAnswer();await pc.setLocalDescription(a);sendSig(m.from,{type:'answer',sdp:a})}
+if(m.type=='answer')await pc.setRemoteDescription(m.sdp);
+if(m.type=='ice'&&m.candidate)pc.addIceCandidate(m.candidate).catch(()=>{})});
+voiceJoined=true;
 }
-function sendSig(to,m){m.from=ME.uid;
- db.ref('rooms/'+roomId()+'/signals/'+to).push(m)}
+function sendSig(to,m){m.from=ME.uid;db.ref('rooms/'+roomId()+'/signals/'+to).push(m)}
 function callPeer(id,caller){
- let pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
- peers[id]=pc;
- myStream.getTracks().forEach(t=>pc.addTrack(t,myStream));
- pc.ontrack=e=>{let a=new Audio();a.srcObject=e.streams[0];a.play()};
- pc.onicecandidate=e=>{if(e.candidate)sendSig(id,{type:'ice',candidate:e.candidate})};
- if(caller)pc.createOffer().then(async o=>{
-  await pc.setLocalDescription(o);sendSig(id,{type:'offer',sdp:o})});
- return pc;
-}
-micBtn.onclick=async()=>{
- if(!micOn){
-  try{ if(!myStream){if(!await joinVoice())return}
-   myStream.getAudioTracks()[0].enabled=true;
-   micOn=true;micBtn.style.background='#22c55e';toast('المايك شغال 🎤');
-  }catch(e){toast('اسمح باستخدام الميكروفون 🎤')}
- }else{
-  myStream.getAudioTracks()[0].enabled=false;
-  micOn=false;micBtn.style.background='#333';toast('كتمت المايك 🔇');
- }
-};
-</script>
+let pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});peers[id]=pc;
+myStream.getTracks().forEach(t=>pc.addTrack(t,myStream));
+pc.ontrack=e=>{let a=document.createElement('audio');a.autoplay=true;a.srcObject=e.streams[0];document.body.appendChild(a);a.play().catch(()=>{})};
+pc.onicecandidate=e=>{if(e.candidate)sendSig(id,{type:'ice',candidate:e.candidate})};
+if(caller)pc.createOffer().then(async o=>{await pc.setLocalDescription(o);sendSig(id,{type:'offer',sdp:o})});
+return pc}
+async function toggleMic(){
+try{
+if(!voiceJoined)await joinVoice();
+micOn=!micOn;myStream.getAudioTracks()[0].enabled=micOn;
+micBtn.style.background=micOn?'#22c55e':'#333';
+await db.ref('rooms/'+roomId()+'/roomUsers/'+ME.uid+'/mic').set(micOn);
+toast(micOn?'المايك شغال 🎤':'كتمت المايك 🔇');
+}catch(e){toast('اسمح باستخدام الميكروفون 🎤')}}
+async function leaveRoom(kicked){
+if(ME){await db.ref('rooms/'+roomId()+'/roomUsers/'+ME.uid).remove();
+await db.ref('rooms/'+roomId()+'/peers/'+ME.uid).remove()}
+if(myStream)myStream.getTracks().forEach(t=>t.stop());
+Object.values(peers).forEach(p=>p.close());peers={};myStream=null;voiceJoined=false;micOn=false;micBtn.style.background='#333';
+db.ref('rooms/'+roomId()).off();users={};drawSeats();show('home');
+if(!kicked)toast('خرجت من الروم')}
+function openText(){textSheet.style.display='block'}
+function sendMsg(){if(!msg.value.trim())return;chat.innerHTML+=`<div class="chat"><b style="color:#f6c945">${myName}:</b> ${msg.value}</div>`;msg.value='';closeSheet();chat.scrollTop=chat.scrollHeight}
+function sendGift(){chat.innerHTML+=`<div class="chat">🎁 <b style="color:#f6c945">${myName}</b> أرسل وردة ذهبية 🌹</div>`;chat.scrollTop=chat.scrollHeight;toast('بعت وردة ذهبية 🌹')}
+</script></body></html>

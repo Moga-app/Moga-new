@@ -1240,3 +1240,47 @@ ${g[0]}<div style="font-size:13px">🪙 ${g[1]}</div></button>`).join('')}
 <button onclick="giftBox.style.display='none'">إغلاق</button>`;
 giftBox.style.display='block'};
 </script>
+<script>
+let prevEnter6=enter;
+enter=async function(n){
+await prevEnter6(n);
+if(!ME)return;
+let base=db.ref('rooms/'+roomId());
+let data=(await base.once('value')).val()||{};
+let owner=data.owner||data.creator||data.createdBy||data.ownerId;
+if(!owner&&myName.includes('محمد جمال')){
+owner=ME.uid;
+await base.child('owner').set(owner)}
+if(owner){
+await base.child('host').set(owner);
+realHost=owner;
+if(owner==ME.uid){
+await base.child('roomUsers/'+ME.uid)
+.update({seat:0,downed:false});
+await base.child('micApproved/'+ME.uid).set(true);
+toast('أهلًا بمالك الغرفة 👑')}
+else if(seatOf(ME.uid)==0){
+await base.child('roomUsers/'+ME.uid)
+.update({seat:null,mic:false})}
+}else{
+realHost=null;
+await base.child('host').remove();
+if(seatOf(ME.uid)==0)
+await base.child('roomUsers/'+ME.uid)
+.update({seat:null,mic:false});
+toast('مالك الغرفة لسه مدخلش، كرسيه محجوز 👑')}
+drawSeats()};
+
+let prevSeatClick=seatClick;
+seatClick=function(i){
+if(i==0&&realHost!=ME.uid)
+return toast('ده كرسي مالك الغرفة 👑');
+prevSeatClick(i)};
+
+if(typeof createRoom=='function'){
+let prevCreate=createRoom;
+createRoom=async function(){
+await prevCreate();
+if(ME&&currentRoom)
+await db.ref('rooms/'+roomId()+'/owner').set(ME.uid)}}
+</script>

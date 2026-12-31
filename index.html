@@ -793,3 +793,42 @@ roomRef.on('child_removed',s=>{
 if(peers[s.key]){peers[s.key].close();delete peers[s.key]}});
 return true};
 </script>
+<script>
+drawSeats=function(){
+let labels=["مقدم الحدث","No.2","No.3","No.4","No.5","No.6","No.7","No.8"];
+let list=Object.entries(realUsers).filter(x=>!x[1].downed);
+list.sort((a,b)=>{
+if(a[0]==realHost)return -1;
+if(b[0]==realHost)return 1;
+return (a[1].joinedAt||0)-(b[1].joinedAt||0)});
+list=list.slice(0,8);
+seats.innerHTML=labels.map((l,i)=>{
+let item=list[i];
+if(!item)return `<div><div class="seat" style="border-color:#555">🛋️</div>${l}<br>💗 0</div>`;
+let uid=item[0],u=item[1];
+return `<div><div class="seat ${u.mic?'speaking':''}" onclick="realPersonClick('${uid}')"><img src="${u.photo||'https://i.pravatar.cc/150?img=11'}"></div>${uid==realHost?'👑 ':''}${u.name||'مستخدم'}<br>${u.mic?'🎤':'🔇'} 💗 0</div>`}).join('')};
+
+let prevEnter2=enter;
+enter=async function(n){
+await prevEnter2(n);
+if(!ME)return;
+let base=db.ref('rooms/'+roomId());
+let users=(await base.child('roomUsers').once('value')).val()||{};
+let host=(await base.child('host').once('value')).val();
+if(!host||!users[host])await base.child('host').set(ME.uid);
+await base.child('roomUsers/'+ME.uid).update({
+joinedAt:firebase.database.ServerValue.TIMESTAMP,downed:false});
+drawSeats()};
+
+downReal=async function(){
+let base=db.ref('rooms/'+roomId());
+await base.child('roomUsers/'+selectedRealUid).update({mic:false,downed:true});
+await base.child('down/'+selectedRealUid).set(true);
+personBox.style.display='none';toast('نزلته من المايك ⬇️')};
+
+let prevMic2=micBtn.onclick;
+micBtn.onclick=async()=>{
+await prevMic2();
+if(ME&&micOn)db.ref('rooms/'+roomId()+'/roomUsers/'+ME.uid)
+.update({mic:true,downed:false})};
+</script>

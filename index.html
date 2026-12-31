@@ -1173,3 +1173,70 @@ if(bar&&e.target.textContent.includes('🎁')){
 e.preventDefault();e.stopPropagation();
 openGifts(null)}},true);
 </script>
+<script>
+let lastRoomKey=null;
+setInterval(()=>{if(currentRoom)lastRoomKey=roomId()},300);
+leaveCleanup=async function(){
+if(cleaning||!ME||!lastRoomKey)return;
+cleaning=true;
+let base=db.ref('rooms/'+lastRoomKey);
+try{
+if(localStream)localStream.getTracks().forEach(t=>t.stop());
+localStream=null;
+Object.values(peers).forEach(p=>{try{p.close()}catch(e){}});
+peers={};micOn=false;
+micBtn.classList.remove('on');
+await base.child('roomUsers/'+ME.uid).remove();
+await base.child('micApproved/'+ME.uid).remove();
+await base.child('micReq2/'+ME.uid).remove();
+}catch(e){}
+cleaning=false};
+document.addEventListener('click',e=>{
+if(e.target.textContent.trim()=='خروج')leaveCleanup();
+},true);
+
+let prevEnter5=enter;
+enter=async function(n){
+await prevEnter5(n);
+if(!ME)return;
+let base=db.ref('rooms/'+roomId());
+let owner=(await base.child('owner').once('value')).val();
+if(!owner){owner=ME.uid;
+await base.child('owner').set(owner)}
+await base.child('host').set(owner);
+realHost=owner;
+if(owner==ME.uid){
+await base.child('roomUsers/'+ME.uid)
+.update({seat:0,downed:false});
+await base.child('micApproved/'+ME.uid).set(true);
+toast('انت مالك الغرفة 👑')}
+else{
+let mySeat=seatOf(ME.uid);
+if(mySeat==0)
+await base.child('roomUsers/'+ME.uid)
+.update({seat:null,mic:false});
+toast('مالك الغرفة هو صاحب التاج 👑')}
+drawSeats()};
+
+openGifts=function(target){
+let people=Object.entries(realUsers);
+if(!people.length)people=[[ME.uid,
+{name:myName,photo:myAvatarSrc}]];
+giftTarget=target&&realUsers[target]?target:people[0][0];
+let gifts=[['🌹',10],['❤️',20],['🎂',50],['🚗',200],['💎',500],['👑',1000]];
+giftBox.innerHTML=`
+<h3>🎁 ابعت هدية لمين؟</h3>
+<div style="display:flex;gap:12px;overflow-x:auto;padding:8px">
+${people.map(x=>`
+<div onclick="openGifts('${x[0]}')" style="text-align:center;cursor:pointer;opacity:${giftTarget==x[0]?1:.45}">
+<img src="${x[1].photo||'https://i.pravatar.cc/150?img=11'}" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid ${giftTarget==x[0]?'#f6c945':'#555'}">
+<div style="font-size:12px">${x[0]==ME.uid?'أنا':(x[1].name||'مستخدم')}</div></div>`).join('')}
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px">
+${gifts.map(g=>`
+<button onclick="sendGift('${g[0]}',${g[1]})" style="font-size:30px;padding:12px">
+${g[0]}<div style="font-size:13px">🪙 ${g[1]}</div></button>`).join('')}
+</div>
+<button onclick="giftBox.style.display='none'">إغلاق</button>`;
+giftBox.style.display='block'};
+</script>
